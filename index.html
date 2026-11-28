@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Billy Browns - Calculadora y Pedidos</title>
     <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="shortcut icon" type="image/png" href="logo.png">
     <link rel="apple-touch-icon" href="logo.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -441,6 +443,100 @@
         .env-table tfoot td b { color: #fb923c; margin-left: .3rem; font-family: ui-monospace, Menlo, Consolas, monospace; }
         .env-table tfoot td i { color: #9ca3af; }
 
+        /* ---------- Planilla de envíos: estilo pulido (indigo, sobrio) ---------- */
+        #sheet-envios-wrap {
+            border-color: rgba(99,102,241,.28); border-radius: 1rem;
+            background: #101521;
+            box-shadow: 0 6px 18px rgba(0,0,0,.3);
+        }
+        .env-table { width: 100%; min-width: 1200px; }
+        .env-table th, .env-table td { border-color: #1d2535; }
+        .env-table .env-title {
+            background: linear-gradient(90deg, rgba(91,95,255,.2), rgba(91,95,255,.04));
+            color: #c7d2fe; border-color: rgba(111,115,255,.3); letter-spacing: .2em;
+        }
+        .env-table thead th.env-h {
+            background: #141a27; color: #8f95e8; border-color: #212a3b;
+            letter-spacing: .1em; box-shadow: inset 0 -2px 0 rgba(111,115,255,.22);
+        }
+        .env-table thead tr:nth-child(2) th:nth-child(4n+3) { color: #5fc98a; box-shadow: inset 0 -2px 0 rgba(74,222,128,.28); }
+        .env-table thead tr:nth-child(2) th:nth-child(4n) { color: #86b1e8; box-shadow: inset 0 -2px 0 rgba(147,197,253,.28); }
+        .env-table .env-hs {
+            background: #151b2d; color: #b4bdf0;
+            border-left: 2px solid rgba(111,115,255,.45); border-right: 2px solid rgba(111,115,255,.45);
+        }
+        .env-table thead th.env-h-hs { border-left: 2px solid rgba(111,115,255,.45); border-right: 2px solid rgba(111,115,255,.45); }
+        .env-table .env-hs small { color: #7d85a8; }
+        .env-table tbody tr.env-slot-1 td:not(.env-hs):not(.env-total) { background: rgba(111,115,255,.025); }
+        .env-table td.env-cell[data-oid] { background: rgba(99,102,241,.14); color: #e8eaff; }
+        .env-table td.env-cell[data-unico="true"] { background: rgba(234,179,8,.12); }
+        .env-table .env-name { font-size: 1.05em; }
+        .env-table .env-ef { color: #5fc98a; }
+        .env-table .env-tr { color: #86b1e8; }
+        .env-table td.env-cell.group-hover {
+            background: rgba(249,115,22,.32) !important; color: #fff !important;
+            box-shadow: inset 0 0 0 2px #f97316;
+        }
+        .env-table tfoot td { background: #121827; border-top: 2px solid rgba(111,115,255,.4); padding: 0 .7rem; }
+        .env-foot { display: flex; align-items: center; gap: .6rem; height: 100%; }
+        .env-foot .spacer { flex: 1; }
+        .env-chip {
+            display: inline-flex; align-items: center; gap: .45rem; padding: .25rem .8rem;
+            border-radius: 999px; border: 1px solid rgba(111,115,255,.4);
+            background: rgba(91,95,255,.12); color: #b4bdf0;
+            font-weight: 800; font-size: .8em; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap;
+        }
+        .env-chip b { margin: 0; color: #fff; font-size: 1.08em; }
+        .env-chip.money { border-color: rgba(249,115,22,.4); background: rgba(249,115,22,.1); color: #f5b27a; }
+        .env-chip.money b { color: #fb923c; }
+        .env-chip.ef { border-color: rgba(74,222,128,.4); background: rgba(34,197,94,.1); color: #7fd9a3; }
+        .env-chip.ef b { color: #86efac; }
+        .env-chip.tr { border-color: rgba(96,165,250,.4); background: rgba(59,130,246,.1); color: #93bdf0; }
+        .env-chip.tr b { color: #bfdbfe; }
+
+        /* ---------- Menú de forma de pago ---------- */
+        .paym {
+            display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: .85rem .4rem;
+            border-radius: .85rem; border: 1px solid var(--line); background: var(--btn); color: #9ca3af;
+            font-weight: 900; font-size: .75rem; letter-spacing: .05em; text-transform: uppercase; transition: all .12s;
+        }
+        .paym:hover { color: #fff; background: #2a3241; }
+        .paym-ico { font-size: 1.5rem; line-height: 1; }
+        .paym[data-active="true"][data-method="efectivo"] { background: rgba(22,163,74,.22); border-color: rgba(34,197,94,.55); color: #4ade80; }
+        .paym[data-active="true"][data-method="transferencia"] { background: rgba(59,130,246,.22); border-color: rgba(96,165,250,.6); color: #93c5fd; }
+        .paym[data-active="true"][data-method="mixto"] { background: rgba(168,85,247,.22); border-color: rgba(192,132,252,.6); color: #d8b4fe; }
+        .env-table td.env-name[data-oid] { cursor: default; }
+        .env-table td[data-pay]:hover { outline: 1px dashed rgba(165,180,252,.6); outline-offset: -3px; }
+
+        /* ---------- Selector de planilla (segmentado) ---------- */
+        .seg {
+            display: inline-flex; align-items: center; gap: .3rem; padding: .3rem;
+            border-radius: 1rem; border: 1px solid var(--line);
+            background: linear-gradient(180deg, #0f141c, #0b0e14);
+            box-shadow: inset 0 1px 3px rgba(0,0,0,.5);
+        }
+        .seg-opt {
+            display: flex; align-items: center; gap: .5rem; padding: .5rem 1rem; border-radius: .75rem;
+            border: 1px solid transparent; background: transparent; color: #6b7280;
+            font-weight: 900; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+            transition: all .15s;
+        }
+        .seg-opt:hover { color: #e5e7eb; background: rgba(255,255,255,.04); }
+        .seg-opt[data-active="true"][data-kind="burgers"] {
+            color: #fff; border-color: #f97316;
+            background: linear-gradient(180deg, #f97316, #c2410c);
+            box-shadow: 0 4px 14px rgba(234,88,12,.4), inset 0 1px 0 rgba(255,255,255,.25);
+        }
+        .seg-opt[data-active="true"][data-kind="envios"] {
+            color: #fff; border-color: #6f73ff;
+            background: linear-gradient(180deg, #5b5fff, #3a3ed6);
+            box-shadow: 0 4px 14px rgba(71,75,255,.45), inset 0 1px 0 rgba(255,255,255,.25);
+        }
+        .seg-opt:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; }
+        .seg-opt .seg-ico { font-size: 1.05rem; line-height: 1; }
+        .seg-hint { margin-left: .15rem; }
+        @media (max-width: 480px) { .seg-opt { padding: .45rem .7rem; font-size: .7rem; } .seg-opt .seg-txt-long { display: none; } }
+
         /* ---------- Barra de atajos ---------- */
         #keybar kbd { margin-right: .1rem; }
     </style>
@@ -646,9 +742,17 @@
         <div id="view-sheet" class="hidden flex-1 min-h-0 flex-col relative overflow-hidden bg-[#0b0e14] p-1.5 lg:p-3">
             <div class="flex-shrink-0 flex items-center justify-between gap-3 mb-1.5 lg:mb-2">
                 <h2 id="sheet-title" class="text-orange-500 font-black text-xs lg:text-sm uppercase tracking-wide">Planilla de hamburguesas</h2>
-                <button id="btn-sheet-mode" onclick="logic.toggleSheetMode()" class="filter-btn tap-scale" title="Cambiar de planilla (E)">
-                    <span id="sheet-mode-label">🛵 Planilla de envíos</span> <kbd class="kbd kbd-hint">E</kbd>
-                </button>
+                <div class="flex items-center gap-2.5">
+                    <div id="btn-sheet-mode" class="seg" role="tablist" aria-label="Tipo de planilla">
+                        <button type="button" id="seg-burgers" data-kind="burgers" data-active="true" role="tab" aria-selected="true" onclick="logic.setSheetMode('burgers')" class="seg-opt tap-scale">
+                            <span class="seg-ico">🍔</span><span>Hamburguesas</span>
+                        </button>
+                        <button type="button" id="seg-envios" data-kind="envios" data-active="false" role="tab" aria-selected="false" onclick="logic.setSheetMode('envios')" class="seg-opt tap-scale">
+                            <span class="seg-ico">🛵</span><span>Envíos</span>
+                        </button>
+                    </div>
+                    <kbd class="kbd kbd-hint" title="Atajo para cambiar de planilla">E</kbd>
+                </div>
             </div>
 
             <div id="sheet-burgers-wrap" class="sheet-wrap flex-1 min-h-0">
@@ -661,10 +765,10 @@
 
             <div id="sheet-envios-wrap" class="sheet-wrap flex-1 min-h-0" style="display:none">
                 <table class="env-table">
-                    <colgroup><col style="width:4.7rem"><col><col style="width:4.9rem"><col style="width:4.9rem"><col style="width:4.7rem"><col><col style="width:4.9rem"><col style="width:4.9rem"><col style="width:4.7rem"><col><col style="width:4.9rem"><col style="width:4.9rem"><col style="width:7rem"><col style="width:7rem"></colgroup>
+                    <colgroup><col style="width:4.7rem"><col><col style="width:4.9rem"><col style="width:4.9rem"><col style="width:4.7rem"><col><col style="width:4.9rem"><col style="width:4.9rem"><col style="width:4.7rem"><col><col style="width:4.9rem"><col style="width:4.9rem"></colgroup>
                     <thead>
-                        <tr><th colspan="12" class="env-title">ENVÍOS</th><th colspan="2" class="env-title center">TOTAL</th></tr>
-                        <tr><th class="env-h env-h-hs">HS</th><th class="env-h">NOMBRE</th><th class="env-h">EF</th><th class="env-h">TR</th><th class="env-h env-h-hs">HS</th><th class="env-h">NOMBRE</th><th class="env-h">EF</th><th class="env-h">TR</th><th class="env-h env-h-hs">HS</th><th class="env-h">NOMBRE</th><th class="env-h">EF</th><th class="env-h">TR</th><th class="env-h">EF</th><th class="env-h">TR</th></tr>
+                        <tr><th colspan="12" class="env-title">🛵 ENVÍOS</th></tr>
+                        <tr><th class="env-h env-h-hs">HS</th><th class="env-h">NOMBRE</th><th class="env-h">EF</th><th class="env-h">TR</th><th class="env-h env-h-hs">HS</th><th class="env-h">NOMBRE</th><th class="env-h">EF</th><th class="env-h">TR</th><th class="env-h env-h-hs">HS</th><th class="env-h">NOMBRE</th><th class="env-h">EF</th><th class="env-h">TR</th></tr>
                     </thead>
                     <tbody id="enviosBody"></tbody>
                     <tfoot id="enviosFoot"></tfoot>
@@ -780,6 +884,32 @@
         </div>
     </div>
 
+    <div id="payMenuModal" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-panel border border-gray-700 p-5 lg:p-8 rounded-2xl w-full max-w-sm lg:max-w-md shadow-2xl">
+            <h3 class="text-white font-black text-sm lg:text-base uppercase tracking-wide mb-1 text-center">Forma de pago</h3>
+            <p id="pm-info" class="text-gray-400 text-xs lg:text-sm text-center mb-4"></p>
+            <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-method="efectivo" data-active="false" onclick="logic.payMenuChoose('efectivo')" class="paym tap-scale"><span class="paym-ico">💲</span><span>Efectivo</span><kbd class="kbd kbd-hint">P</kbd></button>
+                <button type="button" data-method="transferencia" data-active="false" onclick="logic.payMenuChoose('transferencia')" class="paym tap-scale"><span class="paym-ico">🏦</span><span>Transf.</span><kbd class="kbd kbd-hint">T</kbd></button>
+                <button type="button" data-method="mixto" data-active="false" onclick="logic.payMenuChoose('mixto')" class="paym tap-scale"><span class="paym-ico">🔀</span><span>Mixto</span><kbd class="kbd kbd-hint">M</kbd></button>
+            </div>
+            <div id="pm-mixto-box" class="hidden mt-4">
+                <label class="block text-gray-400 text-xs lg:text-sm font-bold mb-2 ml-1">¿Cuánto pagó en efectivo?</label>
+                <input type="number" id="pm-cash" min="1" inputmode="numeric" placeholder="Monto en efectivo ($)" oninput="ui.refreshPayMenu()" class="w-full bg-[#0b0e14] border border-gray-700 text-white rounded-xl p-3 lg:p-4 text-sm lg:text-base mb-3 focus:outline-none focus:border-orange-500 mono font-bold placeholder-gray-600">
+                <div class="flex justify-between items-center rounded-xl border border-blue-500/40 bg-blue-500/10 px-4 py-3">
+                    <span class="text-blue-300 font-bold text-sm">🏦 Resto por transferencia</span>
+                    <span id="pm-rest" class="mono font-black text-blue-300 text-base lg:text-lg">$ 0</span>
+                </div>
+                <span id="pm-error" class="block hidden text-red-500 text-xs font-bold mt-3 ml-1"></span>
+                <button type="button" onclick="logic.confirmPayMenuMixto()" class="w-full mt-3 py-3 bg-purple-600 hover:bg-purple-500 rounded-xl text-white font-bold text-sm lg:text-base shadow-lg transition-colors">Aplicar pago mixto <kbd class="kbd kbd-hint ml-1">Enter</kbd></button>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button onclick="ui.closePayMenu()" class="flex-1 py-3 bg-btn hover:bg-gray-700 rounded-xl text-gray-400 hover:text-white font-bold text-sm lg:text-base transition-colors">Cancelar <kbd class="kbd kbd-hint ml-1">Esc</kbd></button>
+                <button onclick="logic.payMenuUnpay()" class="flex-1 py-3 bg-[#3a1c1c] hover:bg-red-900 rounded-xl text-red-400 hover:text-red-300 font-bold text-sm lg:text-base transition-colors">Sin pagar</button>
+            </div>
+        </div>
+    </div>
+
     <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-panel border border-gray-700 p-6 lg:p-8 rounded-2xl w-full max-w-sm shadow-2xl text-center flex flex-col items-center">
             <div id="confirm-icon" class="w-14 h-14 lg:w-16 lg:h-16 rounded-full bg-red-600/20 text-red-500 flex items-center justify-center mb-4">
@@ -842,7 +972,7 @@
                 ['/', 'Buscar nombre'], ['↑ ↓', 'Navegar'], ['P', 'Efectivo'], ['T', 'Transferencia'], ['M', 'Pago mixto'], ['Enter', 'Marcar retirado'],
                 ['C', 'Copiar a planilla'], ['Supr', 'Eliminar'], ['E', 'Ver envíos'], ['R', 'Ver retirados']
             ],
-            sheet: [['E', 'Cambiar planilla: hamburguesas / envíos']]
+            sheet: []
         };
 
         let state = {
@@ -1034,7 +1164,9 @@
                     address: state.envioActive ? address : '',
                     unico: state.envioActive && state.saveUnico,
                     total,
-                    paid: false,
+                    paid: state.envioActive,
+                    payMethod: state.envioActive ? 'efectivo' : null,
+                    cashAmount: state.envioActive ? total : 0,
                     retired: false
                 };
 
@@ -1202,6 +1334,12 @@
                     logic.saveHistoryData();
                     ui.updateHistoryView();
                 }
+            },
+
+            setSheetMode: (mode) => {
+                if (state.sheetMode === mode) return;
+                state.sheetMode = mode;
+                ui.applySheetMode();
             },
 
             toggleSheetMode: () => {
@@ -1412,6 +1550,57 @@
                 ui.updateSheetView();
             },
 
+            applyPayment: (id, method, cash) => {
+                const order = state.history.find(o => o.id === id);
+                if (!order) return;
+                order.paid = true;
+                order.payMethod = method;
+                order.cashAmount = cash;
+                logic.saveHistoryData();
+                ui.updateHistoryView();
+                ui.updateSheetView();
+            },
+
+            payMenuChoose: (method) => {
+                const order = state.history.find(o => o.id === state.payMenuId);
+                if (!order) return;
+                if (method === 'mixto') {
+                    state.payMenuMixto = true;
+                    ui.refreshPayMenu();
+                    setTimeout(() => { const i = document.getElementById('pm-cash'); i.focus(); i.select(); }, 30);
+                    return;
+                }
+                logic.applyPayment(order.id, method, method === 'efectivo' ? order.total : 0);
+                ui.closePayMenu();
+            },
+
+            confirmPayMenuMixto: () => {
+                const order = state.history.find(o => o.id === state.payMenuId);
+                if (!order) { ui.closePayMenu(); return; }
+                const cash = parseInt(document.getElementById('pm-cash').value, 10);
+                if (!Number.isFinite(cash) || cash <= 0 || cash >= order.total) {
+                    const err = document.getElementById('pm-error');
+                    err.innerText = '* Ingresá un monto mayor a $ 0 y menor a ' + formatMoney(order.total) + '.';
+                    err.classList.remove('hidden');
+                    return;
+                }
+                logic.applyPayment(order.id, 'mixto', cash);
+                ui.closePayMenu();
+            },
+
+            payMenuUnpay: () => {
+                const order = state.history.find(o => o.id === state.payMenuId);
+                if (order) {
+                    order.paid = false;
+                    order.payMethod = null;
+                    order.cashAmount = 0;
+                    logic.saveHistoryData();
+                    ui.updateHistoryView();
+                    ui.updateSheetView();
+                }
+                ui.closePayMenu();
+            },
+
             selectOrder: (id) => {
                 state.selectedOrderId = id;
                 ui.updateSelection(false);
@@ -1610,6 +1799,10 @@
 
                 ui.bindSheetHover('sheetBody');
                 ui.bindSheetHover('enviosBody');
+                document.getElementById('enviosBody').addEventListener('click', (e) => {
+                    const c = e.target.closest('td[data-pay]');
+                    if (c) ui.openPayMenu(Number(c.dataset.oid));
+                });
 
                 window.focus();
                 document.body.setAttribute('tabindex', '-1');
@@ -1672,6 +1865,41 @@
                 document.getElementById('toast-msg').innerText = msg;
                 toast.classList.remove('translate-y-[-150%]', 'opacity-0');
                 setTimeout(() => toast.classList.add('translate-y-[-150%]', 'opacity-0'), ms);
+            },
+
+            openPayMenu: (id) => {
+                const order = state.history.find(o => o.id === id);
+                if (!order) return;
+                state.payMenuId = id;
+                state.payMenuMixto = logic.payMethodOf(order) === 'mixto';
+                document.getElementById('pm-info').innerText = order.name + ' · ' + order.time + ' · Total ' + formatMoney(order.total);
+                const inp = document.getElementById('pm-cash');
+                inp.value = (state.payMenuMixto && order.cashAmount) ? order.cashAmount : '';
+                ui.refreshPayMenu();
+                ui.openModal('payMenuModal');
+                if (state.payMenuMixto) setTimeout(() => { inp.focus(); inp.select(); }, 50);
+            },
+
+            closePayMenu: () => {
+                state.payMenuId = null;
+                state.payMenuMixto = false;
+                ui.closeModal('payMenuModal');
+            },
+
+            refreshPayMenu: () => {
+                const order = state.history.find(o => o.id === state.payMenuId);
+                if (!order) return;
+                const cur = logic.payMethodOf(order);
+                const mixto = !!state.payMenuMixto;
+                document.querySelectorAll('#payMenuModal .paym').forEach(b => {
+                    const m = b.dataset.method;
+                    b.dataset.active = mixto ? (m === 'mixto') : (cur === m);
+                });
+                document.getElementById('pm-mixto-box').classList.toggle('hidden', !mixto);
+                document.getElementById('pm-error').classList.add('hidden');
+                const cash = parseInt(document.getElementById('pm-cash').value, 10);
+                const valid = Number.isFinite(cash) && cash > 0 && cash < order.total;
+                document.getElementById('pm-rest').innerText = valid ? formatMoney(order.total - cash) : '$ 0';
             },
 
             openMixtoModal: (id) => {
@@ -2104,7 +2332,12 @@
                 document.getElementById('sheet-burgers-wrap').style.display = env ? 'none' : '';
                 document.getElementById('sheet-envios-wrap').style.display = env ? '' : 'none';
                 document.getElementById('sheet-title').innerText = env ? 'Planilla de envíos' : 'Planilla de hamburguesas';
-                document.getElementById('sheet-mode-label').innerText = env ? '🍔 Planilla de hamburguesas' : '🛵 Planilla de envíos';
+                [['burgers', !env], ['envios', env]].forEach(([k, on]) => {
+                    const b = document.getElementById('seg-' + k);
+                    if (!b) return;
+                    b.dataset.active = on;
+                    b.setAttribute('aria-selected', on);
+                });
                 ui.hideSheetTooltip();
                 ui.updateSheetView();
             },
@@ -2136,8 +2369,8 @@
                     const at = `data-oid="${o.id}" data-unico="${o.unico ? 'true' : 'false'}"`;
                     const tag = o.unico ? '<span class="env-tag-unico">★ Único</span>' : '';
                     return `<td class="env-cell env-name"${rs} ${at}><div class="env-nm"><span class="env-nm-t">${esc(o.name)}</span>${tag}</div></td>`
-                        + `<td class="env-cell env-money env-ef"${rs} ${at}>${fmt(sp.ef)}</td>`
-                        + `<td class="env-cell env-money env-tr"${rs} ${at}>${fmt(sp.tr)}</td>`;
+                        + `<td class="env-cell env-money env-ef"${rs} ${at} data-pay="1" title="Tocar para cambiar la forma de pago">${fmt(sp.ef)}</td>`
+                        + `<td class="env-cell env-money env-tr"${rs} ${at} data-pay="1" title="Tocar para cambiar la forma de pago">${fmt(sp.tr)}</td>`;
                 };
                 const emptyCells = '<td class="env-name"></td><td class="env-money"></td><td class="env-money"></td>';
 
@@ -2152,16 +2385,18 @@
                         rows[2 * i + 1] += unico ? '' : (list[1] ? orderCells(list[1], 1) : emptyCells);
                     });
                 });
-                rows[0] += `<td class="env-total env-ef" rowspan="10">${Number(totalEf).toLocaleString('es-AR')}</td>`
-                    + `<td class="env-total env-tr" rowspan="10">${Number(totalTr).toLocaleString('es-AR')}</td>`;
 
                 body.innerHTML = rows.map((r, idx) => `<tr class="env-slot-${Math.floor(idx / 2) % 2}">${r}</tr>`).join('');
 
                 const n = envOrders.length;
                 foot.innerHTML = `<tr>
-                    <td colspan="2">ENVÍOS:<b>${n}</b></td>
-                    <td colspan="2"><i>Al delivery:</i><b>${formatMoney(n * state.prices.addons.envio)}</b></td>
-                    <td colspan="10"></td>
+                    <td colspan="12"><div class="env-foot">
+                        <span class="env-chip">🛵 Envíos <b>${n}</b></span>
+                        <span class="env-chip money">💵 Al delivery <b>${formatMoney(n * state.prices.addons.envio)}</b></span>
+                        <span class="spacer"></span>
+                        <span class="env-chip ef">💲 Total efectivo <b>${formatMoney(totalEf)}</b></span>
+                        <span class="env-chip tr">🏦 Total transferencia <b>${formatMoney(totalTr)}</b></span>
+                    </div></td>
                 </tr>`;
             },
 
@@ -2245,7 +2480,7 @@
         // Las letras del código se "tragan" para que no activen atajos (C, E, P, T...) mientras se escribe.
         (function () {
             const CODE = 'scripttest';
-            const MODALS = ['confirmModal', 'saveOrderModal', 'customItemModal', 'settingsModal', 'mixtoModal'];
+            const MODALS = ['confirmModal', 'saveOrderModal', 'customItemModal', 'settingsModal', 'mixtoModal', 'payMenuModal'];
             let idx = 0, last = 0;
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Shift' || e.key === 'CapsLock') return;
@@ -2276,6 +2511,18 @@
             if (isOpen('confirmModal')) {
                 if (k === 'Enter') { e.preventDefault(); ui.confirmYes(); }
                 else if (k === 'Escape') { ui.closeConfirm(); }
+                return;
+            }
+            if (isOpen('payMenuModal')) {
+                const t = (e.target.tagName || '').toLowerCase();
+                if (k === 'Escape') { ui.closePayMenu(); }
+                else if (k === 'Enter') { if (t === 'input') { e.preventDefault(); logic.confirmPayMenuMixto(); } }
+                else if (t !== 'input') {
+                    const l = k.toLowerCase();
+                    if (l === 'p') logic.payMenuChoose('efectivo');
+                    else if (l === 't') logic.payMenuChoose('transferencia');
+                    else if (l === 'm') { e.preventDefault(); logic.payMenuChoose('mixto'); }
+                }
                 return;
             }
             if (isOpen('mixtoModal')) {
