@@ -8,279 +8,814 @@
     <link rel="apple-touch-icon" href="logo.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        :root {
+            --bg: #0b0e14;
+            --panel: #151a23;
+            --panel-2: #1a202c;
+            --btn: #1e2430;
+            --line: #2a3241;
+        }
         * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
-        body { 
-            background-color: #0b0e14; 
-            color: #F3F4F6; 
-            height: 100dvh; 
+
+        html { font-size: 16px; }
+        @media (min-width: 1536px) { html { font-size: 17px; } }
+        @media (min-width: 1920px) { html { font-size: 18px; } }
+
+        body {
+            background-color: #05070a;
+            color: #F3F4F6;
+            height: 100dvh;
             width: 100vw;
-            overflow: hidden; 
-            display: flex; 
+            overflow: hidden;
+            display: flex;
             flex-direction: column;
             margin: 0;
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         }
-        
-        .tap-scale:active { transform: scale(0.96); }
-        
+        input, select, textarea { -webkit-user-select: text; user-select: text; }
+
+        #app-wrapper {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background-color: var(--bg);
+        }
+        @media (min-width: 1024px) {
+            #app-wrapper { max-width: 1920px; margin: 0 auto; }
+        }
+
+        .tap-scale:active { transform: scale(0.97); }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
         input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-        input[type=time]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+        select { -webkit-appearance: none; appearance: none; }
 
-        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 10px; }
 
-        .bg-panel { background-color: #151a23; }
-        .bg-btn { background-color: #1e2430; }
-        .border-panel { border-color: #2a3241; }
+        .bg-panel { background-color: var(--panel); }
+        .bg-btn { background-color: var(--btn); }
+        .border-panel { border-color: var(--line); }
+
+        /* ---------- Chips de teclas ---------- */
+        .kbd {
+            display: inline-flex; align-items: center; justify-content: center;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 11px; font-weight: 800; line-height: 1;
+            min-width: 1.35rem; padding: 3px 6px;
+            border: 1px solid #3b4458; border-bottom-width: 2px; border-radius: 6px;
+            background: #0b0e14; color: #cbd5e1;
+        }
+        .kbd-hint { display: none; }
+        @media (min-width: 1024px) { .kbd-hint { display: inline-flex; } }
+
+        /* ---------- Header ---------- */
+        .tab-pc {
+            display: flex; align-items: center; gap: .55rem;
+            padding: .6rem 1.4rem; border-radius: .85rem;
+            border: 1px solid #374151; background: var(--btn); color: #9ca3af;
+            font-weight: 900; letter-spacing: .03em; transition: all .12s;
+        }
+        .tab-pc:hover { color: #fff; }
+        .tab-pc[data-active="true"] {
+            background: rgba(234,88,12,.2); color: #fb923c; border-color: #f97316;
+            box-shadow: 0 0 18px rgba(234,88,12,.12);
+        }
+        .nav-btn { color: #6b7280; transition: color .12s; }
+        .nav-btn[data-active="true"] { color: #f97316; }
+        .badge {
+            min-width: 1.4rem; height: 1.4rem; padding: 0 .4rem; border-radius: 999px;
+            background: #f97316; color: #111; font-size: .75rem; font-weight: 900;
+            align-items: center; justify-content: center;
+        }
+        .hdr-btn {
+            width: 2.5rem; height: 2.5rem; display: flex; align-items: center; justify-content: center;
+            border-radius: .75rem; border: 1px solid var(--line); background: var(--btn); color: #d1d5db;
+            transition: background .12s;
+        }
+        .hdr-btn:hover { background: #2a3241; }
+        .hdr-btn.wide { width: auto; padding: 0 .9rem; gap: .45rem; font-weight: 900; font-size: .78rem; letter-spacing: .05em; text-transform: uppercase; }
+        .hdr-btn.danger { background: #3a1c1c; border-color: #4a2424; color: #f87171; }
+        .hdr-btn.danger:hover { background: #7f1d1d; }
+        @media (min-width: 1024px) { .hdr-btn { width: 2.9rem; height: 2.9rem; } }
+
+        /* ---------- Constructor ---------- */
+        .builder { padding: .625rem; gap: .625rem; }
+        .cats { display: flex; flex-direction: column; gap: .5rem; }
+        .cat {
+            display: flex; flex-direction: column; min-height: 0;
+            border: 1px solid rgb(var(--c) / .3);
+            background: rgb(var(--c) / .05);
+            border-radius: .8rem; padding: .4rem;
+        }
+        .cat > .grid { flex: 1 1 auto; min-height: 0; }
+        .cat-title {
+            color: rgb(var(--c)); font-weight: 900; font-size: 9px;
+            letter-spacing: .16em; text-transform: uppercase; margin: 0 0 .3rem .25rem;
+        }
+        @media (min-width: 1024px) {
+            .builder { padding: clamp(.6rem, 1.8vh, 1.5rem) clamp(.8rem, 1.8vh, 1.5rem); gap: clamp(.4rem, 1.4vh, 1.25rem); }
+            .cats { flex: 1 1 0; min-height: 0; gap: clamp(.4rem, 1.3vh, 1rem); justify-content: center; }
+            .cats > .cat, .cats > .cats-row { flex: 1 1 0; min-height: 0; max-height: clamp(7.5rem, 21vh, 13rem); }
+            .cat { padding: clamp(.4rem, 1.2vh, .9rem) clamp(.5rem, 1.3vh, .9rem); border-radius: 1rem; }
+            .cat-title { font-size: clamp(10px, 1.45vh, 12px); margin: 0 0 clamp(.2rem, .8vh, .65rem) .15rem; line-height: 1.1; }
+        }
+
+        .selbar { padding: .5rem; }
+        @media (min-width: 1024px) { .selbar { padding: clamp(.35rem, 1.2vh, 1rem) clamp(.7rem, 1.6vh, 1rem); } }
+
+        .tile {
+            position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 1px; min-height: 46px; padding: .35rem .25rem; border-radius: .7rem;
+            border: 1px solid var(--line); background: var(--panel-2); color: #9ca3af; font-weight: 900;
+            transition: background .12s, border-color .12s, color .12s, box-shadow .12s, transform .08s;
+        }
+        .tile:hover { border-color: rgb(var(--c) / .55); color: #e5e7eb; }
+        .tile[data-active="true"] {
+            background: rgb(var(--c) / .2); border-color: rgb(var(--c)); color: rgb(var(--c));
+            box-shadow: 0 0 0 1px rgb(var(--c) / .5), 0 0 22px rgb(var(--c) / .2);
+        }
+        .tile-code { font-size: 13px; line-height: 1.1; }
+        .tile-price { display: none; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; opacity: .75; }
+        .tile-key { display: none; position: absolute; top: 7px; left: 8px; }
+        @media (min-width: 768px) { .tile { min-height: 64px; } .tile-price { display: block; } }
+        @media (min-width: 1024px) {
+            .tile { min-height: 0; gap: clamp(0px, .5vh, 4px); padding: .2rem .25rem; }
+            .tile-code { font-size: clamp(1.15rem, 3.9vh, 2.5rem); line-height: 1; }
+            .tile-price { font-size: clamp(.66rem, 1.4vh, .82rem); line-height: 1.1; }
+            .tile-key { display: inline-flex; top: clamp(3px, .8vh, 7px); left: clamp(4px, .9vh, 8px); }
+        }
+
+        .extra {
+            position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 1px; padding: .4rem .25rem; border-radius: .7rem;
+            border: 1px solid var(--line); background: var(--btn); color: #d1d5db; transition: all .12s;
+        }
+        .extra:hover { background: #2a3241; }
+        .extra-label { font-weight: 800; font-size: 12px; }
+        .extra-price { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 10px; color: #6b7280; }
+        .extra-key { display: none; position: absolute; top: 7px; right: 8px; }
+        .extra[data-state="on"] { background: rgba(59,130,246,.18); border-color: #3b82f6; box-shadow: 0 0 16px rgba(59,130,246,.18); }
+        .extra[data-state="on"] .extra-label { color: #60a5fa; }
+        .extra[data-state="on"] .extra-price { color: #93c5fd; }
+        .extra[data-state="disabled"] { opacity: .35; cursor: not-allowed; background: #0b0e14; }
+        @media (min-width: 1024px) {
+            .extra { padding: clamp(.3rem, 1.4vh, .95rem) .5rem; }
+            .extra-label { font-size: clamp(.82rem, 1.9vh, 1rem); line-height: 1.2; }
+            .extra-price { font-size: clamp(.68rem, 1.45vh, .8rem); line-height: 1.2; }
+            .extra-key { display: inline-flex; top: clamp(3px, .8vh, 7px); right: clamp(4px, .9vh, 8px); }
+        }
+
+        /* ---------- Ticket ---------- */
+        .pill {
+            flex: 1; display: flex; align-items: center; justify-content: center; gap: .45rem;
+            padding: .5rem; border-radius: .75rem; border: 1px solid var(--line);
+            background: var(--panel); color: #d1d5db; font-weight: 800; font-size: 12px; transition: all .12s;
+        }
+        .pill:hover { background: var(--btn); }
+        .pill[data-on="true"] { background: rgba(71,75,255,.2); border-color: #474bff; color: #9ea2ff; }
+        @media (min-width: 1024px) { .pill { padding: .85rem; font-size: .92rem; } }
+
+        .ticket-item {
+            display: flex; align-items: center; gap: .5rem; flex-shrink: 0; cursor: pointer;
+            padding: .25rem .4rem .25rem .6rem; border-radius: .6rem; background: var(--btn); border: 1px solid var(--line);
+            transition: border-color .12s, box-shadow .12s, background .12s;
+        }
+        .ticket-item:hover { border-color: #3b4458; }
+        .ticket-item.selected {
+            border-color: #f97316; background: rgba(249,115,22,.1);
+            box-shadow: 0 0 0 1px rgba(249,115,22,.45);
+        }
+        .ticket-item .t-qty { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 900; color: #fb923c; font-size: .85rem; flex-shrink: 0; min-width: 1.7rem; }
+        .ticket-item .t-name { flex: 1; min-width: 0; font-weight: 700; color: #f3f4f6; font-size: .85rem; line-height: 1.15; }
+        .ticket-item .t-price { flex-shrink: 0; font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 800; color: #d1d5db; font-size: .85rem; }
+        .ticket-item .t-unit-price { flex-shrink: 0; white-space: nowrap; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .68rem; font-weight: 700; color: #7c8799; }
+        .ticket-item .t-del {
+            width: 1.65rem; height: 1.65rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+            border-radius: .5rem; background: var(--panel); border: 1px solid #374151; color: #9ca3af; transition: all .12s;
+        }
+        .ticket-item .t-del:hover { background: #3a1c1c; color: #f87171; }
+        @media (min-width: 1024px) {
+            .ticket-item { padding: .3rem .45rem .3rem .75rem; }
+            .ticket-item .t-qty { font-size: 1rem; min-width: 2rem; }
+            .ticket-item .t-name { font-size: 1rem; }
+            .ticket-item .t-price { font-size: .95rem; }
+            .ticket-item .t-unit-price { font-size: .72rem; }
+        }
+
+        /* ---------- Historial ---------- */
+        .stat { padding: .5rem .95rem; border-radius: .85rem; border: 1px solid var(--line); background: var(--panel-2); min-width: 120px; }
+        .stat-label { font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #6b7280; }
+        .stat-value { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 900; font-size: 1.2rem; color: #fff; margin-top: 1px; }
+
+        .filter-btn {
+            display: flex; align-items: center; gap: .45rem;
+            font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em;
+            padding: .55rem .8rem; border-radius: .7rem; border: 1px solid #374151; background: var(--btn); color: #6b7280; transition: all .12s;
+        }
+        .filter-btn:hover { color: #fff; }
+        .filter-btn[data-on="true"][data-kind="envio"] { background: rgba(71,75,255,.2); color: #9ea2ff; border-color: rgba(71,75,255,.6); }
+        .filter-btn[data-on="true"][data-kind="retired"] { background: rgba(234,88,12,.2); color: #fb923c; border-color: rgba(249,115,22,.6); }
+        @media (min-width: 1024px) { .filter-btn { font-size: 12px; padding: .7rem 1rem; } }
+
+        .order-row {
+            display: grid; grid-template-columns: 1fr; gap: .75rem; padding: 1rem;
+            border-radius: 1rem; border: 1px solid var(--line); background: var(--panel); cursor: pointer;
+            transition: border-color .12s, box-shadow .12s, background .12s;
+        }
+        .order-row:hover { border-color: #3b4458; }
+        .order-row.paid { background: #12301f; border-color: #214d33; }
+        .order-row.retired { opacity: .55; }
+        .order-row.selected { border-color: #f97316; box-shadow: 0 0 0 1px #f97316, 0 0 26px rgba(249,115,22,.16); }
+        @media (min-width: 1024px) {
+            /* Pantallas medianas: 1ra fila = datos del pedido, 2da fila = botones (así la lista de hamburguesas nunca se aprieta) */
+            .order-row {
+                grid-template-columns: 100px minmax(140px, .8fr) minmax(280px, 2.2fr) 140px;
+                align-items: center; gap: .8rem 1.4rem; padding: .95rem 1.4rem;
+            }
+            .order-row .or-actions { grid-column: 1 / -1; }
+        }
+        @media (min-width: 1800px) {
+            .order-row {
+                grid-template-columns: 112px minmax(150px, 1fr) minmax(320px, 2fr) 150px auto;
+                gap: 1.4rem;
+            }
+            .order-row .or-actions { grid-column: auto; }
+        }
+        .or-time { display: flex; align-items: center; gap: .45rem; font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 900; font-size: 1.3rem; color: #e5e7eb; }
+        .or-time svg { color: #fb923c; flex-shrink: 0; }
+        .or-name { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; }
+        .or-name-text { max-width: 100%; font-weight: 900; font-size: 1.3rem; color: #fff; text-transform: capitalize; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .chip-envio { font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; padding: .15rem .55rem; border-radius: 999px; background: rgba(71,75,255,.2); border: 1px solid rgba(71,75,255,.55); color: #9ea2ff; }
+        .or-items { font-size: .82rem; color: #9ca3af; background: rgba(11,14,20,.55); border: 1px solid #1f2733; border-radius: .7rem; padding: .5rem .8rem; }
+        .or-total { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 900; color: #f97316; font-size: 1.5rem; line-height: 1; }
+        @media (min-width: 1024px) {
+            .or-time { font-size: 1.5rem; }
+            .or-name-text { font-size: 1.45rem; }
+            .or-total { font-size: 1.75rem; text-align: right; }
+        }
+        .or-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+        @media (min-width: 1024px) { .or-actions { flex-wrap: nowrap; justify-content: flex-end; } }
+        .act {
+            display: flex; align-items: center; justify-content: center; gap: .45rem;
+            padding: .65rem .95rem; border-radius: .75rem; border: 1px solid #374151; background: var(--btn); color: #9ca3af;
+            font-weight: 900; font-size: .74rem; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; transition: all .12s;
+        }
+        .act:hover { color: #fff; background: #2a3241; }
+        .act.pay-transf { background: rgba(59,130,246,.22); border-color: rgba(96,165,250,.6); color: #93c5fd; }
+        .act.pay-mixto { background: rgba(168,85,247,.22); border-color: rgba(192,132,252,.6); color: #d8b4fe; }
+        .act.pay-on { background: rgba(22,163,74,.22); border-color: rgba(34,197,94,.55); color: #4ade80; }
+        .act.ret-on { background: rgba(234,88,12,.22); border-color: rgba(249,115,22,.55); color: #fb923c; }
+        .act.icon { width: 2.8rem; padding: .65rem 0; }
+        .act.copy { background: rgba(37,99,235,.18); border-color: rgba(59,130,246,.5); color: #60a5fa; }
+        .act.copy:hover { background: rgba(37,99,235,.35); }
+        .act.danger { background: #3a1c1c; border-color: #4a2424; color: #f87171; }
+        .act.danger:hover { background: #7f1d1d; }
+        @media (max-width: 767px) { .act.copy { display: none; } }
+        .order-row .kbd-hint { display: none; }
+        @media (min-width: 1024px) {
+            .order-row .kbd-hint { display: inline-flex; visibility: hidden; }
+            .order-row.selected .kbd-hint { visibility: visible; }
+        }
+
+        /* ---------- Envíos: dirección, "Único" y aviso de horario ---------- */
+        .unico-btn {
+            flex-shrink: 0; padding: 0 1.1rem; border-radius: .75rem; border: 1px solid #374151;
+            background: var(--btn); color: #9ca3af; font-weight: 900; font-size: .8rem;
+            letter-spacing: .06em; text-transform: uppercase; transition: all .12s;
+        }
+        .unico-btn:hover { color: #fff; }
+        .unico-btn:focus-visible { outline: 2px solid #f97316; outline-offset: 2px; }
+        .unico-btn[data-on="true"] { background: rgba(234,179,8,.2); border-color: #eab308; color: #facc15; box-shadow: 0 0 14px rgba(234,179,8,.22); }
+
+        .conflict { margin: .25rem 0 .9rem; padding: .75rem .9rem; border-radius: .75rem; background: rgba(220,38,38,.16); border: 1px solid #ef4444; color: #fecaca; }
+        .conflict-title { color: #f87171; font-weight: 900; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; margin-bottom: .45rem; }
+        .conflict ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .3rem; }
+        .conflict li { font-size: .9rem; line-height: 1.3; }
+        .conflict li b { color: #fff; text-transform: capitalize; }
+        .tag-unico { font-size: 10px; font-weight: 900; letter-spacing: .08em; padding: .05rem .4rem; border-radius: 999px; background: rgba(234,179,8,.2); border: 1px solid #eab308; color: #facc15; vertical-align: middle; }
+
+        .chip-unico { font-size: 11px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; padding: .15rem .55rem; border-radius: 999px; background: rgba(234,179,8,.2); border: 1px solid rgba(234,179,8,.6); color: #facc15; }
+        .or-addr { font-size: .85rem; color: #9ca3af; line-height: 1.25; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        /* ---------- Vista Planilla (compacta sin scroll en PC) ---------- */
+        .sheet-wrap {
+            border: 1px solid #2f3848;
+            border-radius: .85rem;
+            background: #10151e;
+            overflow: auto;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .sheet-table {
+            width: 100%;
+            height: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+        .sheet-table th, .sheet-table td {
+            border: 1px solid #252d3b;
+            padding: 0 .15rem;
+            text-align: center;
+            font-size: clamp(.68rem, 1.35vh, .82rem);
+            line-height: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sheet-table thead th {
+            background: #1a212e;
+            color: #9ca3af;
+            font-weight: 800;
+            font-size: clamp(.62rem, 1.15vh, .72rem);
+            height: clamp(1.35rem, 2.7vh, 1.8rem);
+            border-bottom: 1px solid #374151;
+        }
+        .sheet-table th.col-time, .sheet-table td.col-time {
+            width: 58px;
+            background: #161c27;
+            color: #fb923c;
+            font-weight: 900;
+            border-right: 1px solid #374151;
+        }
+        .sheet-table thead th.col-time {
+            color: #d1d5db;
+        }
+        .sheet-table tbody tr:nth-child(even) td:not(.col-time) {
+            background: rgba(255, 255, 255, .012);
+        }
+        .sheet-cell {
+            color: #f3f4f6;
+            font-weight: 800;
+            transition: background .08s, box-shadow .08s, color .08s;
+        }
+        .sheet-cell[data-oid] {
+            cursor: pointer;
+            background: rgba(59, 130, 246, .09);
+        }
+        .sheet-cell[data-envio="true"] {
+            background: rgba(99, 102, 241, .16);
+            color: #c7d2fe;
+        }
+        .sheet-cell.group-hover {
+            background: rgba(249, 115, 22, .34) !important;
+            color: #fff !important;
+            box-shadow: inset 0 0 0 2px #f97316;
+            position: relative;
+            z-index: 2;
+        }
+        .sheet-table tfoot td {
+            background: #18202c;
+            border-top: 1px solid #374151;
+            font-weight: 900;
+            height: clamp(1.65rem, 3.4vh, 2.25rem);
+            font-size: clamp(.7rem, 1.4vh, .84rem);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .sheet-tooltip {
+            position: fixed;
+            z-index: 80;
+            pointer-events: none;
+            background: #111622;
+            border: 1px solid #f97316;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, .55), 0 0 0 1px rgba(249, 115, 22, .25);
+            border-radius: .85rem;
+            padding: .65rem .9rem;
+            min-width: 210px;
+            max-width: 300px;
+        }
+
+
+        /* ---------- Planilla de envíos ---------- */
+        .env-table { width: max(100%, 1260px); height: 100%; min-width: 1260px; flex-shrink: 0; border-collapse: collapse; table-layout: fixed; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .env-table th, .env-table td {
+            border: 1px solid #252d3b; padding: 0 .45rem; line-height: 1.1;
+            font-size: clamp(.72rem, 1.55vh, .92rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .env-table .env-title {
+            background: rgba(234,88,12,.22); color: #fb923c; text-align: left; padding-left: .8rem;
+            font-weight: 900; letter-spacing: .16em; font-size: clamp(.8rem, 1.8vh, 1.05rem);
+            height: clamp(1.7rem, 3.4vh, 2.3rem); border-color: rgba(249,115,22,.55);
+        }
+        .env-table .env-title.center { text-align: center; padding-left: .45rem; }
+        .env-table thead th.env-h {
+            background: rgba(234,88,12,.16); color: #fb923c; font-weight: 900; text-align: center;
+            font-size: clamp(.66rem, 1.3vh, .8rem); height: clamp(1.4rem, 2.8vh, 1.9rem); border-color: rgba(249,115,22,.4);
+        }
+        .env-table .env-hs {
+            background: #161c27; color: #fb923c; font-weight: 900; text-align: center;
+            font-size: clamp(.8rem, 1.8vh, 1.05rem); padding: 0 .15rem;
+            border-left: 2px solid #f97316; border-right: 2px solid #f97316;
+        }
+        .env-table thead th.env-h-hs { border-left: 2px solid #f97316; border-right: 2px solid #f97316; }
+        .env-table .env-hs small { display: block; margin-top: 1px; color: #9ca3af; font-size: .55rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+        .env-table .env-name { text-align: left; color: #f3f4f6; font-weight: 800; text-transform: capitalize; }
+        .env-table .env-money { text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 800; }
+        .env-table .env-ef { color: #4ade80; }
+        .env-table .env-tr { color: #93c5fd; }
+        .env-table tbody tr { height: 9%; }
+        .env-table tbody tr.env-slot-1 td:not(.env-hs):not(.env-total) { background: rgba(255,255,255,.018); }
+        .env-table td.env-cell[data-oid] { cursor: pointer; background: rgba(99,102,241,.15); }
+        .env-table td.env-cell[data-unico="true"] { background: rgba(234,179,8,.15); }
+        .env-table td.env-cell.group-hover {
+            background: rgba(249,115,22,.34) !important; color: #fff !important;
+            box-shadow: inset 0 0 0 2px #f97316; position: relative; z-index: 2;
+        }
+        .env-nm { display: flex; align-items: center; gap: .4rem; min-width: 0; }
+        .env-nm-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .env-tag-unico { flex-shrink: 0; font-size: .6rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; padding: .05rem .4rem; border-radius: 999px; background: rgba(234,179,8,.22); border: 1px solid #eab308; color: #facc15; }
+        .env-table td.env-total {
+            vertical-align: top; text-align: center; background: rgba(234,88,12,.08);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 900;
+            font-size: clamp(.9rem, 2.1vh, 1.25rem); padding: .7rem .2rem 0;
+        }
+        .env-table tfoot td {
+            background: #18202c; border-top: 2px solid #f97316; font-weight: 800; color: #d1d5db;
+            height: clamp(1.8rem, 3.6vh, 2.4rem); font-size: clamp(.74rem, 1.5vh, .9rem);
+        }
+        .env-table tfoot td b { color: #fb923c; margin-left: .3rem; font-family: ui-monospace, Menlo, Consolas, monospace; }
+        .env-table tfoot td i { color: #9ca3af; }
+
+        /* ---------- Barra de atajos ---------- */
+        #keybar kbd { margin-right: .1rem; }
     </style>
 </head>
-<body class="flex flex-col h-[100dvh] antialiased select-none">
+<body class="antialiased select-none">
 
-    <header class="flex-shrink-0 z-30 w-full bg-panel border-b border-panel px-4 pb-3 flex items-center justify-between shadow-md" style="padding-top: max(1rem, env(safe-area-inset-top));">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center text-xl shadow-[0_0_15px_rgba(249,115,22,0.3)]">
-                🍔
+    <div id="app-wrapper">
+        <!-- ============================ HEADER ============================ -->
+        <header class="flex-shrink-0 z-30 w-full bg-panel border-b border-panel px-3 lg:px-6 py-2.5 lg:py-3 flex items-center justify-between gap-3 shadow-md" style="padding-top: max(0.625rem, env(safe-area-inset-top));">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 lg:w-12 lg:h-12 bg-orange-500 rounded-xl flex items-center justify-center text-xl lg:text-2xl shadow-[0_0_15px_rgba(249,115,22,0.3)]">🍔</div>
+                <div class="hidden sm:flex flex-col">
+                    <h1 class="text-xl lg:text-2xl font-black leading-none text-white tracking-tight">BILLY BROWNS</h1>
+                    <span id="header-subtitle" class="text-[10px] lg:text-xs text-orange-400 font-bold uppercase tracking-widest mt-1">Calculadora de Pedidos</span>
+                </div>
             </div>
-            <div class="flex flex-col">
-                <h1 class="text-xl font-black leading-none text-white tracking-tight">BILLY BROWNS</h1>
-                <span id="header-subtitle" class="text-[10px] text-orange-400 font-bold uppercase tracking-widest mt-0.5">Calculadora de Pedidos</span>
-            </div>
-        </div>
-        <div class="flex gap-2">
-            <button onclick="ui.openModal('settingsModal')" class="tap-scale w-10 h-10 bg-btn border border-panel text-gray-300 rounded-xl flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-            </button>
-            <button id="btn-header-clear" onclick="logic.clearOrderPrompt()" class="tap-scale w-10 h-10 bg-[#3a1c1c] border border-[#4a2424] text-red-400 rounded-xl flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-            </button>
-        </div>
-    </header>
 
-    <div class="flex-1 relative overflow-hidden flex flex-col">
-
-        <!-- VISTA: CALCULADORA -->
-        <div id="view-calc" class="absolute inset-0 flex flex-col w-full h-full transition-opacity duration-200">
-            <main class="flex-1 flex flex-col p-1.5 gap-1.5 overflow-hidden">
-                <!-- Builder Card -->
-                <div class="flex-shrink-0 bg-panel border border-panel rounded-xl p-2.5 flex flex-col gap-2.5 shadow-lg relative overflow-hidden">
-                    <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-orange-600 via-orange-400 to-transparent"></div>
-                    
-                    <h2 id="builder-title" class="text-orange-500 font-black text-sm uppercase tracking-wide">NUEVA HAMBURGUESA — $ 0</h2>
-                    
-                    <div class="flex flex-col gap-2">
-                        <!-- Clásicas -->
-                        <div class="border border-orange-500/30 bg-orange-500/5 rounded-xl p-1.5">
-                            <div class="text-[9px] font-black text-orange-500 mb-1 uppercase tracking-widest px-1">Clásicas</div>
-                            <div class="grid grid-cols-4 gap-1.5" id="grid-clasicas"></div>
-                        </div>
-                        
-                        <!-- Veggies & Combos Row -->
-                        <div class="flex gap-1.5">
-                            <div class="flex-[3] border border-green-500/30 bg-green-500/5 rounded-xl p-1.5">
-                                <div class="text-[9px] font-black text-green-500 mb-1 uppercase tracking-widest px-1">Veggies</div>
-                                <div class="grid grid-cols-3 gap-1.5" id="grid-veggies"></div>
-                            </div>
-                            <div class="flex-[1] border border-yellow-500/30 bg-yellow-500/5 rounded-xl p-1.5">
-                                <div class="text-[9px] font-black text-yellow-500 mb-1 uppercase tracking-widest px-1">Simple</div>
-                                <div class="grid grid-cols-1 gap-1.5" id="grid-simple"></div>
-                            </div>
-                            <div class="flex-[2] border border-purple-500/30 bg-purple-500/5 rounded-xl p-1.5">
-                                <div class="text-[9px] font-black text-purple-400 mb-1 uppercase tracking-widest px-1">Combos</div>
-                                <div class="grid grid-cols-2 gap-1.5" id="grid-combos"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="h-px bg-panel border-b border-gray-700/50 my-0.5"></div>
-
-                    <!-- Extras -->
-                    <div class="grid grid-cols-3 gap-1.5">
-                        <button id="btn-cheese" onclick="logic.toggleExtra('cheese')" class="tap-scale flex flex-col items-center justify-center py-1.5 bg-btn border border-panel rounded-lg transition-colors">
-                            <span class="text-xs font-bold text-gray-300">🧀 Queso Extra</span>
-                            <span id="text-cheese-price" class="text-[10px] text-gray-500 font-mono mt-0.5">Varía</span>
-                        </button>
-                        <button id="btn-cheddar" onclick="logic.toggleExtra('cheddar')" class="tap-scale flex flex-col items-center justify-center py-1.5 bg-btn border border-panel rounded-lg transition-colors">
-                            <span class="text-xs font-bold text-gray-300">🥓 Ched/Bac</span>
-                            <span class="text-[10px] text-gray-500 font-mono mt-0.5">+$ 2.000</span>
-                        </button>
-                        <button id="btn-aderezo" onclick="logic.toggleExtra('aderezo')" class="tap-scale flex flex-col items-center justify-center py-1.5 bg-btn border border-panel rounded-lg transition-colors">
-                            <span class="text-xs font-bold text-gray-300">🥣 Aderezo</span>
-                            <span class="text-[10px] text-gray-500 font-mono mt-0.5">+$ 400</span>
-                        </button>
-                    </div>
-
-                    <button onclick="logic.addToOrder()" class="tap-scale w-full bg-gradient-to-b from-orange-500 to-orange-700 text-white font-black text-sm py-2.5 rounded-lg shadow-[0_4px_14px_rgba(234,88,12,0.39)] uppercase tracking-wide">
-                        Sumar al pedido
-                    </button>
-                </div>
-
-                <!-- Action Row -->
-                <div class="flex-shrink-0 flex gap-1.5">
-                    <button id="btn-envio" onclick="logic.toggleEnvio()" class="tap-scale flex-1 bg-panel border border-panel text-gray-300 rounded-lg py-2 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
-                        🛵 <span id="text-envio">Añadir Envío</span>
-                    </button>
-                    <button onclick="ui.openModal('customItemModal')" class="tap-scale flex-1 bg-panel border border-panel text-gray-300 rounded-lg py-2 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
-                        🥤 Añadir Bebida/Extra
-                    </button>
-                </div>
-
-                <!-- Order List (Scrollable Area) -->
-                <div id="orderList" class="flex-1 overflow-y-auto bg-panel/50 rounded-xl border border-panel p-1.5 flex flex-col gap-1.5 relative">
-                    <div id="emptyState" class="absolute inset-0 flex flex-col items-center justify-center text-gray-600 opacity-50 pointer-events-none">
-                        <svg class="w-8 h-8 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
-                        <span class="font-bold text-xs uppercase tracking-widest">Sin items</span>
-                    </div>
-                </div>
-            </main>
-
-            <!-- Footer Calculadora -->
-            <footer class="flex-shrink-0 bg-panel border-t border-panel px-4 py-3 flex flex-col gap-2 z-40 relative">
-                <div class="flex justify-between items-center text-gray-300 font-bold text-sm">
-                    <span>Hamburguesas + Extras:</span>
-                    <span id="tot-sub" class="font-mono">$ 0</span>
-                </div>
-                <div id="row-envio" class="flex justify-between items-center text-[#7c83ff] font-bold text-sm hidden">
-                    <span>Envío:</span>
-                    <span id="tot-envio" class="font-mono">$ 0</span>
-                </div>
-                
-                <div class="border-t border-gray-700/50 w-full my-0.5"></div>
-                
-                <div class="flex justify-between items-end mb-2">
-                    <span class="text-gray-400 font-black text-lg tracking-wide">TOTAL:</span>
-                    <span id="tot-total" class="text-orange-500 font-black text-3xl leading-none font-mono">$0</span>
-                </div>
-
-                <button onclick="ui.openSaveOrderModal()" class="tap-scale w-full bg-green-600 text-white font-black text-sm py-3 rounded-xl shadow-[0_4px_14px_rgba(22,163,74,0.3)] uppercase tracking-wide">
-                    Guardar en Historial
+            <div class="hidden md:flex flex-1 justify-center gap-3 px-4">
+                <button id="tab-calc-pc" data-active="true" onclick="logic.switchView('calc')" class="tab-pc tap-scale">
+                    <span>🧮 Calculadora</span>
                 </button>
-            </footer>
-        </div>
+                <button id="tab-history-pc" data-active="false" onclick="logic.switchView('history')" class="tab-pc tap-scale">
+                    <span>📋 Pedidos</span>
+                    <span id="badge-pending" class="badge" style="display:none">0</span>
+                </button>
+                <button id="tab-sheet-pc" data-active="false" onclick="logic.switchView('sheet')" class="tab-pc tap-scale">
+                    <span>📊 Planilla</span>
+                </button>
+            </div>
 
-        <!-- VISTA: HISTORIAL DE PEDIDOS -->
-        <div id="view-history" class="absolute inset-0 hidden flex-col w-full h-full bg-[#0b0e14] transition-opacity duration-200">
-            <div class="flex justify-between items-center bg-panel border-b border-panel px-4 py-3">
+            <div class="flex items-center gap-2 lg:gap-3">
+                <div id="clock" class="hidden lg:flex items-center gap-2 mono font-black text-xl text-gray-300 bg-[#0b0e14] border border-panel rounded-xl px-4 h-[2.9rem]">--:--</div>
+                <button onclick="ui.openModal('settingsModal')" class="hdr-btn tap-scale" title="Configuración de precios">
+                    <svg class="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                </button>
+                <button onclick="logic.exportPDF()" class="hdr-btn wide tap-scale" title="Exportar resumen de la noche (PDF)">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"></path></svg>
+                    <span class="hidden sm:inline">Exportar</span>
+                </button>
+                <button id="btn-header-clear" onclick="logic.clearOrderPrompt()" class="hdr-btn danger tap-scale" title="Vaciar pedido actual (Supr)">
+                    <svg class="w-5 h-5 lg:w-6 lg:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- ====================== VISTA 1: CALCULADORA ====================== -->
+        <main id="view-calc" class="flex-1 min-h-0 flex flex-col lg:flex-row p-1.5 lg:p-5 gap-1.5 lg:gap-5 relative overflow-hidden bg-[#0b0e14]">
+
+            <!-- CONSTRUCTOR -->
+            <section class="builder flex-[1.1] lg:flex-1 min-h-0 lg:min-w-0 bg-panel border border-panel rounded-xl lg:rounded-2xl flex flex-col shadow-lg relative overflow-y-auto lg:overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-orange-600 via-orange-400 to-transparent"></div>
+
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="text-orange-500 font-black text-sm lg:text-lg uppercase tracking-wide">Armar hamburguesa</h2>
+                    <span class="hidden lg:flex items-center gap-1.5 text-xs text-gray-500 font-semibold">
+                        Elegí con <kbd class="kbd">1</kbd>–<kbd class="kbd">0</kbd> · sumá extras · <kbd class="kbd">Enter</kbd> para agregar
+                    </span>
+                </div>
+
+                <div class="cats">
+                    <div class="cat" style="--c: 249 115 22">
+                        <div class="cat-title">Clásicas</div>
+                        <div class="grid grid-cols-4 gap-1.5 lg:gap-[clamp(.35rem,1.2vh,.75rem)]" id="grid-clasicas"></div>
+                    </div>
+
+                    <div class="cats-row flex flex-col sm:grid sm:grid-cols-6 gap-1.5 lg:gap-[clamp(.4rem,1.3vh,1rem)]">
+                        <div class="cat sm:col-span-3" style="--c: 34 197 94">
+                            <div class="cat-title">Veggies</div>
+                            <div class="grid grid-cols-3 gap-1.5 lg:gap-[clamp(.35rem,1.2vh,.75rem)]" id="grid-veggies"></div>
+                        </div>
+                        <div class="cat sm:col-span-1" style="--c: 234 179 8">
+                            <div class="cat-title">Simple</div>
+                            <div class="grid grid-cols-1 gap-1.5 lg:gap-[clamp(.35rem,1.2vh,.75rem)]" id="grid-simple"></div>
+                        </div>
+                        <div class="cat sm:col-span-2" style="--c: 168 85 247">
+                            <div class="cat-title">Combos</div>
+                            <div class="grid grid-cols-2 gap-1.5 lg:gap-[clamp(.35rem,1.2vh,.75rem)]" id="grid-combos"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Extras -->
+                <div class="grid grid-cols-3 gap-1.5 lg:gap-[clamp(.4rem,1.3vh,1rem)] shrink-0">
+                    <button id="btn-cheese" onclick="logic.toggleExtra('cheese')" class="extra tap-scale">
+                        <span class="extra-label">🧀 Queso Extra</span>
+                        <span id="text-cheese-price" class="extra-price">Varía</span>
+                        <kbd class="kbd kbd-hint extra-key">.</kbd>
+                    </button>
+                    <button id="btn-cheddar" onclick="logic.toggleExtra('cheddar')" class="extra tap-scale">
+                        <span class="extra-label">🥓 Cheddar/Bacon</span>
+                        <span id="text-cheddar-price" class="extra-price">+$ 2.000</span>
+                        <kbd class="kbd kbd-hint extra-key">C</kbd>
+                    </button>
+                    <button id="btn-aderezo" onclick="logic.toggleExtra('aderezo')" class="extra tap-scale">
+                        <span class="extra-label">🥣 Aderezo</span>
+                        <span id="text-aderezo-price" class="extra-price">+$ 400</span>
+                        <kbd class="kbd kbd-hint extra-key">A</kbd>
+                    </button>
+                </div>
+
+                <!-- Barra de acción -->
+                <div class="selbar shrink-0 flex items-center gap-3 lg:gap-6 rounded-xl lg:rounded-2xl border border-orange-500/30 bg-orange-500/5">
+                    <div class="flex-1 min-w-0">
+                        <div class="hidden md:block text-[11px] uppercase tracking-widest text-gray-500 font-bold">Selección actual</div>
+                        <div id="builder-name" class="text-sm lg:text-[clamp(1.1rem,2.7vh,1.5rem)] lg:leading-tight font-black text-white truncate">Elegí una hamburguesa</div>
+                    </div>
+                    <div id="builder-price" class="mono font-black text-orange-500 text-lg lg:text-[clamp(1.5rem,4.2vh,2.25rem)] leading-none">$ 0</div>
+                    <button id="btn-add" onclick="logic.addToOrder()" class="tap-scale shrink-0 flex items-center gap-3 bg-gradient-to-b from-orange-500 to-orange-700 hover:from-orange-400 hover:to-orange-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black text-sm lg:text-[clamp(.95rem,2.1vh,1.125rem)] px-4 lg:px-7 py-3 lg:py-[clamp(.5rem,1.6vh,1rem)] rounded-xl shadow-[0_4px_14px_rgba(234,88,12,0.39)] uppercase tracking-wide transition-all">
+                        <span>Sumar al pedido</span><kbd class="kbd kbd-hint">Enter</kbd>
+                    </button>
+                </div>
+
+                <div class="flex-shrink-0 flex gap-1.5 lg:gap-3">
+                    <button id="btn-envio" data-on="false" onclick="logic.toggleEnvio()" class="pill tap-scale">
+                        🛵 <span id="text-envio">Añadir Envío</span><kbd class="kbd kbd-hint">E</kbd>
+                    </button>
+                    <button onclick="ui.openCustomItemModal()" class="pill tap-scale">
+                        🥤 Bebida / Extra<kbd class="kbd kbd-hint">B</kbd>
+                    </button>
+                </div>
+            </section>
+
+            <!-- TICKET -->
+            <aside class="flex-[0.9] lg:flex-none lg:w-[440px] xl:w-[500px] min-h-0 flex flex-col gap-1.5 lg:gap-4">
+                <div class="flex-1 min-h-0 flex flex-col bg-panel/50 lg:bg-panel border border-panel rounded-xl lg:rounded-2xl overflow-hidden">
+                    <div class="hidden lg:flex items-center justify-between px-5 py-3 border-b border-panel">
+                        <h2 class="text-gray-300 font-black text-sm uppercase tracking-widest">Pedido actual</h2>
+                        <div class="flex items-center gap-3">
+                            <span id="ticket-count" class="text-xs font-bold text-gray-500 uppercase tracking-wider">0 items</span>
+                            <span class="flex items-center gap-1 text-[11px] text-gray-600"><kbd class="kbd">↑ ↓</kbd> línea · <kbd class="kbd">⌫</kbd> quitar</span>
+                        </div>
+                    </div>
+                    <div id="orderList" class="flex-1 overflow-y-auto p-1.5 lg:p-2 flex flex-col gap-1.5 lg:gap-1.5 relative">
+                        <div id="emptyState" class="absolute inset-0 flex flex-col items-center justify-center text-gray-600 opacity-50 pointer-events-none">
+                            <svg class="w-8 h-8 lg:w-14 lg:h-14 mb-2 lg:mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                            <span class="font-bold text-xs lg:text-sm uppercase tracking-widest">Sin items</span>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="flex-shrink-0 bg-panel border border-panel rounded-xl lg:rounded-2xl px-4 py-3 lg:p-5 flex flex-col gap-2 shadow-lg">
+                    <div id="row-sub" class="flex justify-between items-center text-gray-300 font-bold text-sm lg:text-base hidden">
+                        <span>Hamburguesas + Extras</span>
+                        <span id="tot-sub" class="mono">$ 0</span>
+                    </div>
+                    <div id="row-envio" class="flex justify-between items-center text-[#7c83ff] font-bold text-sm lg:text-base hidden">
+                        <span>Envío</span>
+                        <span id="tot-envio" class="mono">$ 0</span>
+                    </div>
+
+                    <div id="row-sep" class="border-t border-gray-700/50 w-full my-0.5 lg:my-1 hidden"></div>
+
+                    <div class="flex justify-between items-end mb-1 lg:mb-3">
+                        <span class="text-gray-400 font-black text-lg lg:text-2xl tracking-wide">TOTAL</span>
+                        <span id="tot-total" class="text-orange-500 font-black text-3xl lg:text-6xl leading-none mono">$0</span>
+                    </div>
+
+                    <button id="btn-save" onclick="ui.openSaveOrderModal()" class="tap-scale w-full flex items-center justify-center gap-3 bg-green-600 hover:bg-green-500 text-white font-black text-sm lg:text-lg py-3 lg:py-4 rounded-xl shadow-[0_4px_14px_rgba(22,163,74,0.3)] uppercase tracking-wide transition-all">
+                        <span>Guardar en Historial</span><kbd class="kbd kbd-hint">Espacio</kbd>
+                    </button>
+                </footer>
+            </aside>
+        </main>
+
+                <!-- ======================== VISTA 2: HISTORIAL ======================== -->
+        <div id="view-history" class="hidden flex-1 min-h-0 flex-col relative overflow-hidden bg-[#0b0e14]">
+            <div class="flex flex-wrap justify-between items-center gap-x-6 gap-y-3 bg-panel border-b border-panel px-4 lg:px-6 py-3 lg:py-4">
                 <div class="flex flex-col">
-                    <h2 class="text-orange-500 font-black text-sm uppercase tracking-wide">Registro del Día</h2>
-                    <span class="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-0.5"><span id="history-burger-count" class="text-white font-black text-xs">0</span> 🍔 Vendidas</span>
+                    <h2 class="text-orange-500 font-black text-sm lg:text-lg uppercase tracking-wide">Registro del Día</h2>
+                    <div class="flex flex-wrap gap-3 lg:gap-4 mt-0.5 text-[10px] lg:text-xs text-gray-400 font-bold uppercase tracking-widest">
+                        <span><span id="history-burger-count" class="text-white font-black text-xs lg:text-sm">0</span> 🍔</span>
+                        <span><span id="history-cheddar-count" class="text-white font-black text-xs lg:text-sm">0</span> 🥓 Cheddar/Bacon</span>
+                        <span><span id="history-aderezo-count" class="text-white font-black text-xs lg:text-sm">0</span> 🥣 Ader</span>
+                    </div>
                 </div>
-                <div class="flex items-center gap-1.5">
-                    <button id="btn-filter-envio" onclick="logic.toggleFilter('showEnvio')" class="tap-scale text-[10px] font-black uppercase tracking-wider px-2 py-1.5 rounded-lg border border-gray-700 text-gray-500 bg-btn transition-colors">
-                        🛵 Envío
+
+                <div class="flex items-center gap-2 lg:gap-3">
+                    <button id="btn-search-order" onclick="ui.toggleSearchBar()" class="filter-btn tap-scale" title="Buscar por nombre (/)">
+                        🔍 Buscar <kbd class="kbd kbd-hint">/</kbd>
                     </button>
-                    <button id="btn-filter-retired" onclick="logic.toggleFilter('showRetired')" class="tap-scale text-[10px] font-black uppercase tracking-wider px-2 py-1.5 rounded-lg border border-gray-700 text-gray-500 bg-btn transition-colors">
-                        ✅ Retirados
+                    <button id="btn-filter-envio" data-kind="envio" data-on="false" onclick="logic.toggleFilter('showEnvio')" class="filter-btn tap-scale">
+                        🛵 Ver envíos <kbd class="kbd kbd-hint">E</kbd>
                     </button>
-                    <button onclick="logic.clearHistoryPrompt()" class="tap-scale ml-1 w-7 h-7 flex items-center justify-center rounded-lg text-gray-500 hover:text-red-400 hover:bg-[#3a1c1c] transition-colors" title="Borrar todo">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    <button id="btn-filter-retired" data-kind="retired" data-on="false" onclick="logic.toggleFilter('showRetired')" class="filter-btn tap-scale">
+                        ✅ Ver retirados <kbd class="kbd kbd-hint">R</kbd>
+                    </button>
+                    <button onclick="logic.clearHistoryPrompt()" class="tap-scale w-9 h-9 lg:w-11 lg:h-11 flex items-center justify-center rounded-lg lg:rounded-xl border border-gray-700 text-gray-400 hover:text-red-400 hover:bg-[#3a1c1c] transition-colors" title="Borrar todo">
+                        <svg class="w-4 h-4 lg:w-5 lg:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                     </button>
                 </div>
             </div>
-            
-            <div id="historyList" class="flex-1 overflow-y-auto p-2 pb-6">
-                <!-- Los pedidos se inyectarán aquí -->
+            <!-- Barra buscadora por nombre -->
+            <div id="searchBar" class="hidden flex-shrink-0 bg-[#111622] border-b border-panel px-4 lg:px-6 py-2.5 flex items-center gap-3">
+                <span class="text-orange-400 text-sm">🔍</span>
+                <input type="text" id="order-search-input" oninput="logic.setSearchQuery(this.value)" placeholder="Buscar por nombre del cliente..." autocomplete="off" class="flex-1 min-w-0 bg-[#0b0e14] border border-gray-700 focus:border-orange-500 text-white rounded-xl px-3.5 py-2 text-sm font-bold outline-none placeholder-gray-600">
+                <button onclick="ui.closeSearchBar(true)" class="px-3 py-2 rounded-xl bg-btn hover:bg-gray-700 text-xs font-black uppercase tracking-wider text-gray-300">Limpiar <kbd class="kbd kbd-hint ml-1">Esc</kbd></button>
+            </div>
+
+            <div id="historyList" class="flex-1 overflow-y-auto p-2 lg:p-6 flex flex-col gap-2.5 lg:gap-3"></div>
+        </div>
+
+        <!-- ======================== VISTA 3: PLANILLA ======================== -->
+        <div id="view-sheet" class="hidden flex-1 min-h-0 flex-col relative overflow-hidden bg-[#0b0e14] p-1.5 lg:p-3">
+            <div class="flex-shrink-0 flex items-center justify-between gap-3 mb-1.5 lg:mb-2">
+                <h2 id="sheet-title" class="text-orange-500 font-black text-xs lg:text-sm uppercase tracking-wide">Planilla de hamburguesas</h2>
+                <button id="btn-sheet-mode" onclick="logic.toggleSheetMode()" class="filter-btn tap-scale" title="Cambiar de planilla (E)">
+                    <span id="sheet-mode-label">🛵 Planilla de envíos</span> <kbd class="kbd kbd-hint">E</kbd>
+                </button>
+            </div>
+
+            <div id="sheet-burgers-wrap" class="sheet-wrap flex-1 min-h-0">
+                <table class="sheet-table">
+                    <thead id="sheetHead"></thead>
+                    <tbody id="sheetBody"></tbody>
+                    <tfoot id="sheetFoot"></tfoot>
+                </table>
+            </div>
+
+            <div id="sheet-envios-wrap" class="sheet-wrap flex-1 min-h-0" style="display:none">
+                <table class="env-table">
+                    <colgroup><col style="width:4.7rem"><col><col style="width:4.9rem"><col style="width:4.9rem"><col style="width:4.7rem"><col><col style="width:4.9rem"><col style="width:4.9rem"><col style="width:4.7rem"><col><col style="width:4.9rem"><col style="width:4.9rem"><col style="width:7rem"><col style="width:7rem"></colgroup>
+                    <thead>
+                        <tr><th colspan="12" class="env-title">ENVÍOS</th><th colspan="2" class="env-title center">TOTAL</th></tr>
+                        <tr><th class="env-h env-h-hs">HS</th><th class="env-h">NOMBRE</th><th class="env-h">EF</th><th class="env-h">TR</th><th class="env-h env-h-hs">HS</th><th class="env-h">NOMBRE</th><th class="env-h">EF</th><th class="env-h">TR</th><th class="env-h env-h-hs">HS</th><th class="env-h">NOMBRE</th><th class="env-h">EF</th><th class="env-h">TR</th><th class="env-h">EF</th><th class="env-h">TR</th></tr>
+                    </thead>
+                    <tbody id="enviosBody"></tbody>
+                    <tfoot id="enviosFoot"></tfoot>
+                </table>
             </div>
         </div>
 
+        <!-- ======================== BARRA DE ATAJOS (PC) ======================== -->
+        <div id="keybar" class="hidden lg:flex flex-shrink-0 items-center flex-wrap gap-x-6 gap-y-1.5 px-6 py-2.5 bg-panel border-t border-panel text-xs text-gray-400 font-semibold"></div>
+
+        <!-- ======================== NAVEGACIÓN INFERIOR (móvil) ======================== -->
+        <nav class="md:hidden flex-shrink-0 bg-panel border-t border-[#2a3241] flex relative z-40" style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));">
+            <button id="tab-calc" data-active="true" onclick="logic.switchView('calc')" class="nav-btn flex-1 py-3 flex flex-col items-center gap-1">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                <span class="text-[10px] font-black uppercase tracking-widest">Calculadora</span>
+            </button>
+            <button id="tab-history" data-active="false" onclick="logic.switchView('history')" class="nav-btn flex-1 py-3 flex flex-col items-center gap-1">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                <span class="text-[10px] font-black uppercase tracking-widest">Pedidos</span>
+            </button>
+            <button id="tab-sheet" data-active="false" onclick="logic.switchView('sheet')" class="nav-btn flex-1 py-3 flex flex-col items-center gap-1">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18M10 3v18M14 3v18M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"></path></svg>
+                <span class="text-[10px] font-black uppercase tracking-widest">Planilla</span>
+            </button>
+        </nav>
     </div>
 
-    <!-- TAB BAR INFERIOR -->
-    <nav class="flex-shrink-0 bg-panel border-t border-[#2a3241] flex relative z-40" style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));">
-        <button id="tab-calc" onclick="logic.switchView('calc')" class="flex-1 py-3 flex flex-col items-center gap-1 text-orange-500 transition-colors">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-            <span class="text-[10px] font-black uppercase tracking-widest">Calculadora</span>
-        </button>
-        <button id="tab-history" onclick="logic.switchView('history')" class="flex-1 py-3 flex flex-col items-center gap-1 text-gray-500 transition-colors">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
-            <span class="text-[10px] font-black uppercase tracking-widest">Pedidos</span>
-        </button>
-    </nav>
+    <!-- Tooltip flotante para la vista Planilla -->
+    <div id="sheetTooltip" class="sheet-tooltip hidden"></div>
 
-    <!-- Modal Custom Item -->
+    <!-- ============================== MODALES ============================== -->
     <div id="customItemModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-panel border border-gray-700 p-5 rounded-2xl w-full max-w-xs shadow-2xl">
-            <h3 class="text-white font-black text-sm uppercase tracking-wide mb-3 text-center">Bebida / Extra</h3>
-            <input type="text" id="ci-name" placeholder="Ej: Coca Cola 1.5L" class="w-full bg-[#0b0e14] border border-gray-700 text-white rounded-lg p-3 text-sm mb-3 focus:outline-none focus:border-orange-500 font-bold placeholder-gray-600">
-            <input type="number" id="ci-price" placeholder="Precio ($)" class="w-full bg-[#0b0e14] border border-gray-700 text-white rounded-lg p-3 text-sm mb-4 focus:outline-none focus:border-orange-500 font-mono font-bold placeholder-gray-600">
-            <div class="flex gap-2">
-                <button onclick="ui.closeModal('customItemModal')" class="flex-1 py-2.5 bg-btn rounded-lg text-gray-400 font-bold text-sm transition-colors active:bg-gray-800">Cancelar</button>
-                <button onclick="logic.addCustomItem()" class="flex-1 py-2.5 bg-orange-600 rounded-lg text-white font-bold text-sm shadow-lg shadow-orange-900/50 transition-colors active:bg-orange-700">Añadir</button>
+        <div class="bg-panel border border-gray-700 p-5 lg:p-8 rounded-2xl w-full max-w-sm lg:max-w-md shadow-2xl">
+            <h3 class="text-white font-black text-sm lg:text-base uppercase tracking-wide mb-4 text-center">Bebida / Extra</h3>
+            <input type="text" id="ci-name" placeholder="Ej: Coca Cola 1.5L" class="w-full bg-[#0b0e14] border border-gray-700 text-white rounded-xl p-3 lg:p-4 text-sm lg:text-base mb-3 focus:outline-none focus:border-orange-500 font-bold placeholder-gray-600">
+            <input type="number" id="ci-price" placeholder="Precio ($)" class="w-full bg-[#0b0e14] border border-gray-700 text-white rounded-xl p-3 lg:p-4 text-sm lg:text-base mb-5 focus:outline-none focus:border-orange-500 mono font-bold placeholder-gray-600">
+            <div class="flex gap-3">
+                <button onclick="ui.closeModal('customItemModal')" class="flex-1 py-3 bg-btn hover:bg-gray-700 rounded-xl text-gray-400 hover:text-white font-bold text-sm lg:text-base transition-colors">Cancelar <kbd class="kbd kbd-hint ml-1">Esc</kbd></button>
+                <button onclick="logic.addCustomItem()" class="flex-1 py-3 bg-orange-600 hover:bg-orange-500 rounded-xl text-white font-bold text-sm lg:text-base shadow-lg shadow-orange-900/50 transition-colors">Añadir <kbd class="kbd kbd-hint ml-1">Enter</kbd></button>
             </div>
         </div>
     </div>
 
-    <!-- Modal Settings -->
-    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2">
-        <div class="bg-panel border border-gray-700 rounded-2xl w-full max-w-sm max-h-[90dvh] flex flex-col shadow-2xl">
-            <div class="p-4 border-b border-gray-700 flex justify-between items-center bg-[#1a202c] rounded-t-2xl">
-                <h3 class="text-white font-black text-sm tracking-wide">⚙️ CONFIGURACIÓN DE PRECIOS</h3>
-                <button onclick="ui.closeModal('settingsModal')" class="text-gray-400 hover:text-white font-bold w-6 h-6 bg-gray-800 rounded-full flex items-center justify-center text-xs">✕</button>
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 lg:p-4">
+        <div class="bg-panel border border-gray-700 rounded-2xl w-full max-w-lg lg:max-w-2xl max-h-[90dvh] flex flex-col shadow-2xl">
+            <div class="p-4 lg:p-6 border-b border-gray-700 flex justify-between items-center bg-[#1a202c] rounded-t-2xl">
+                <h3 class="text-white font-black text-sm lg:text-base tracking-wide">⚙️ CONFIGURACIÓN DE PRECIOS</h3>
+                <button onclick="ui.closeModal('settingsModal')" class="text-gray-400 hover:text-white font-bold w-8 h-8 bg-gray-800 hover:bg-gray-700 rounded-full flex items-center justify-center transition-colors">✕</button>
             </div>
-            <div class="p-4 overflow-y-auto flex-1 space-y-5 text-xs bg-panel" id="settings-container">
-                <!-- Inputs inyectados via JS -->
-            </div>
-            <div class="p-4 border-t border-gray-700 bg-[#1a202c] rounded-b-2xl flex gap-2">
-                <button onclick="logic.resetPricesPrompt()" class="flex-1 py-3 bg-[#3a1c1c] text-red-400 rounded-xl font-bold uppercase text-xs">Restaurar</button>
-                <button onclick="logic.savePrices()" class="flex-[2] py-3 bg-orange-600 text-white rounded-xl font-bold uppercase text-xs shadow-lg shadow-orange-900/50">Guardar Cambios</button>
+            <div class="p-4 lg:p-6 overflow-y-auto flex-1 space-y-6 text-xs lg:text-sm bg-panel" id="settings-container"></div>
+            <div class="p-4 lg:p-6 border-t border-gray-700 bg-[#1a202c] rounded-b-2xl flex gap-3">
+                <button onclick="logic.resetPricesPrompt()" class="flex-1 py-3 bg-[#3a1c1c] hover:bg-red-900 text-red-400 hover:text-red-300 rounded-xl font-bold uppercase text-xs lg:text-sm transition-colors">Restaurar</button>
+                <button onclick="logic.savePrices()" class="flex-[2] py-3 bg-orange-600 hover:bg-orange-500 text-white rounded-xl font-bold uppercase text-xs lg:text-sm shadow-lg shadow-orange-900/50 transition-colors">Guardar Cambios</button>
             </div>
         </div>
     </div>
 
-    <!-- Modal Save Order (Guardar Pedido - Horarios Fijos) -->
     <div id="saveOrderModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-panel border border-gray-700 p-5 rounded-2xl w-full max-w-xs shadow-2xl">
-            <h3 class="text-white font-black text-sm uppercase tracking-wide mb-4 text-center">Guardar Pedido</h3>
-            
-            <label class="block text-gray-400 text-xs font-bold mb-1 ml-1">Nombre del Cliente</label>
-            <input type="text" id="so-name" placeholder="Ej: Juan Pérez" class="w-full bg-[#0b0e14] border border-gray-700 text-white rounded-lg p-3 text-sm mb-3 focus:outline-none focus:border-orange-500 font-bold placeholder-gray-600">
-            
-            <label class="block text-gray-400 text-xs font-bold mb-1 ml-1">Horario de Entrega / Retiro</label>
-            <select id="so-time" class="w-full bg-[#0b0e14] border border-gray-700 text-white rounded-lg p-3 text-sm mb-1 focus:outline-none focus:border-orange-500 font-mono font-bold">
-                <!-- Franjas predefinidas -->
-                <option value="20:30">20:30</option>
-                <option value="20:45">20:45</option>
-                <option value="21:00">21:00</option>
-                <option value="21:15">21:15</option>
-                <option value="21:30">21:30</option>
-                <option value="21:45">21:45</option>
-                <option value="22:00">22:00</option>
-                <option value="22:15">22:15</option>
-                <option value="22:30">22:30</option>
-                <option value="22:45">22:45</option>
-                <option value="23:00">23:00</option>
-                <option value="23:15">23:15</option>
-                <option value="23:30">23:30</option>
-                <option value="23:40">23:40</option>
-            </select>
-            <span id="so-error" class="block hidden text-red-500 text-xs font-bold mb-3 ml-1"></span>
-            
-            <div class="flex gap-2 mt-4">
-                <button onclick="ui.closeModal('saveOrderModal')" class="flex-1 py-2.5 bg-btn rounded-lg text-gray-400 font-bold text-sm transition-colors active:bg-gray-800">Cancelar</button>
-                <button onclick="logic.confirmSaveOrder()" class="flex-1 py-2.5 bg-green-600 rounded-lg text-white font-bold text-sm shadow-lg shadow-green-900/50 transition-colors active:bg-green-700">Guardar</button>
+        <div class="bg-panel border border-gray-700 p-5 lg:p-8 rounded-2xl w-full max-w-sm lg:max-w-lg max-h-[94dvh] overflow-y-auto shadow-2xl">
+            <h3 class="text-white font-black text-sm lg:text-base uppercase tracking-wide mb-5 text-center">Guardar Pedido</h3>
+
+            <label class="block text-gray-400 text-xs lg:text-sm font-bold mb-2 ml-1">Nombre del Cliente</label>
+            <input type="text" id="so-name" placeholder="Ej: Juan Pérez" autocomplete="off" class="w-full bg-[#0b0e14] border border-gray-700 text-white rounded-xl p-3 lg:p-4 text-sm lg:text-base mb-4 focus:outline-none focus:border-orange-500 font-bold placeholder-gray-600">
+
+            <label class="block text-gray-400 text-xs lg:text-sm font-bold mb-2 ml-1">Horario de Entrega / Retiro <span class="text-gray-600 font-normal">(Tab y ↑ ↓ para cambiar)</span></label>
+            <div class="relative">
+                <select id="so-time" class="w-full bg-[#0b0e14] border border-gray-700 text-white rounded-xl p-3 lg:p-4 pr-10 text-sm lg:text-base mb-2 focus:outline-none focus:border-orange-500 mono font-bold cursor-pointer">
+                    <option value="20:30">20:30</option><option value="20:45">20:45</option><option value="21:00">21:00</option>
+                    <option value="21:15">21:15</option><option value="21:30">21:30</option><option value="21:45">21:45</option>
+                    <option value="22:00">22:00</option><option value="22:15">22:15</option><option value="22:30">22:30</option>
+                    <option value="22:45">22:45</option><option value="23:00">23:00</option><option value="23:15">23:15</option>
+                    <option value="23:30">23:30</option><option value="23:40">23:40</option>
+                </select>
+                <div class="absolute inset-y-0 right-3 flex items-center pointer-events-none text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+            </div>
+            <div id="so-conflict" class="conflict hidden" role="alert"></div>
+
+            <div id="so-envio-box" class="hidden mt-3">
+                <label class="block text-gray-400 text-xs lg:text-sm font-bold mb-2 ml-1">🛵 Dirección del envío</label>
+                <div class="flex gap-2">
+                    <input type="text" id="so-address" placeholder="Ej: Av. Siempreviva 742" autocomplete="off" class="flex-1 min-w-0 bg-[#0b0e14] border border-gray-700 text-white rounded-xl p-3 lg:p-4 text-sm lg:text-base focus:outline-none focus:border-orange-500 font-bold placeholder-gray-600">
+                    <button type="button" id="so-unico" data-on="false" data-keep aria-pressed="false" onclick="logic.toggleUnico()" class="unico-btn tap-scale" title="Zona residencial privada: un solo envío para ese horario">★ Único</button>
+                </div>
+                <p class="text-[11px] text-gray-500 mt-1.5 ml-1">Único = zona privada, el delivery tarda: ocupa todo el horario. (Tab → Espacio para marcarlo)</p>
+            </div>
+
+            <span id="so-error" class="block hidden text-red-500 text-xs font-bold mt-3 ml-1"></span>
+
+            <div class="flex gap-3 mt-6">
+                <button onclick="ui.closeModal('saveOrderModal')" class="flex-1 py-3 bg-btn hover:bg-gray-700 rounded-xl text-gray-400 hover:text-white font-bold text-sm lg:text-base transition-colors">Cancelar <kbd class="kbd kbd-hint ml-1">Esc</kbd></button>
+                <button onclick="logic.confirmSaveOrder()" class="flex-1 py-3 bg-green-600 hover:bg-green-500 rounded-xl text-white font-bold text-sm lg:text-base shadow-lg shadow-green-900/50 transition-colors">Guardar <kbd class="kbd kbd-hint ml-1">Enter</kbd></button>
             </div>
         </div>
     </div>
 
-    <!-- Generic Confirm Modal -->
+    <div id="mixtoModal" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-panel border border-gray-700 p-5 lg:p-8 rounded-2xl w-full max-w-sm lg:max-w-md shadow-2xl">
+            <h3 class="text-white font-black text-sm lg:text-base uppercase tracking-wide mb-1 text-center">Pago mixto</h3>
+            <p id="mx-info" class="text-gray-400 text-xs lg:text-sm text-center mb-4"></p>
+            <label class="block text-gray-400 text-xs lg:text-sm font-bold mb-2 ml-1">¿Cuánto pagó en efectivo?</label>
+            <input type="number" id="mx-cash" min="1" inputmode="numeric" placeholder="Monto en efectivo ($)" oninput="ui.refreshMixtoModal()" class="w-full bg-[#0b0e14] border border-gray-700 text-white rounded-xl p-3 lg:p-4 text-sm lg:text-base mb-3 focus:outline-none focus:border-orange-500 mono font-bold placeholder-gray-600">
+            <div class="flex justify-between items-center rounded-xl border border-blue-500/40 bg-blue-500/10 px-4 py-3">
+                <span class="text-blue-300 font-bold text-sm">🏦 Resto por transferencia</span>
+                <span id="mx-rest" class="mono font-black text-blue-300 text-base lg:text-lg">$ 0</span>
+            </div>
+            <span id="mx-error" class="block hidden text-red-500 text-xs font-bold mt-3 ml-1"></span>
+            <div class="flex gap-3 mt-6">
+                <button onclick="ui.closeModal('mixtoModal')" class="flex-1 py-3 bg-btn hover:bg-gray-700 rounded-xl text-gray-400 hover:text-white font-bold text-sm lg:text-base transition-colors">Cancelar <kbd class="kbd kbd-hint ml-1">Esc</kbd></button>
+                <button onclick="logic.confirmMixto()" class="flex-1 py-3 bg-purple-600 hover:bg-purple-500 rounded-xl text-white font-bold text-sm lg:text-base shadow-lg transition-colors">Aceptar <kbd class="kbd kbd-hint ml-1">Enter</kbd></button>
+            </div>
+        </div>
+    </div>
+
     <div id="confirmModal" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-panel border border-gray-700 p-5 rounded-2xl w-full max-w-xs shadow-2xl text-center flex flex-col items-center">
-            <div id="confirm-icon" class="w-12 h-12 rounded-full bg-red-600/20 text-red-500 flex items-center justify-center mb-3">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+        <div class="bg-panel border border-gray-700 p-6 lg:p-8 rounded-2xl w-full max-w-sm shadow-2xl text-center flex flex-col items-center">
+            <div id="confirm-icon" class="w-14 h-14 lg:w-16 lg:h-16 rounded-full bg-red-600/20 text-red-500 flex items-center justify-center mb-4">
+                <svg class="w-7 h-7 lg:w-8 lg:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
             </div>
-            <h3 id="confirm-title" class="text-white font-black text-base tracking-wide mb-1">Confirmar</h3>
-            <p id="confirm-msg" class="text-gray-400 text-sm mb-5 leading-tight">¿Estás seguro?</p>
-            <div class="flex gap-2 w-full">
-                <button onclick="ui.closeConfirm()" class="flex-1 py-2.5 bg-btn rounded-lg text-gray-400 font-bold text-sm transition-colors active:bg-gray-800">Cancelar</button>
-                <button id="confirm-yes-btn" onclick="ui.confirmYes()" class="flex-1 py-2.5 bg-red-600 rounded-lg text-white font-bold text-sm shadow-lg transition-colors">Aceptar</button>
+            <h3 id="confirm-title" class="text-white font-black text-lg lg:text-xl tracking-wide mb-2">Confirmar</h3>
+            <p id="confirm-msg" class="text-gray-400 text-sm lg:text-base mb-6 leading-relaxed">¿Estás seguro?</p>
+            <div class="flex gap-3 w-full">
+                <button onclick="ui.closeConfirm()" class="flex-1 py-3 bg-btn hover:bg-gray-700 rounded-xl text-gray-400 hover:text-white font-bold text-sm lg:text-base transition-colors">Cancelar <kbd class="kbd kbd-hint ml-1">Esc</kbd></button>
+                <button id="confirm-yes-btn" onclick="ui.confirmYes()" class="flex-1 py-3 bg-red-600 hover:bg-red-500 rounded-xl text-white font-bold text-sm lg:text-base shadow-lg transition-colors">Aceptar</button>
             </div>
         </div>
     </div>
 
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[70] bg-blue-600 text-white px-6 py-3 rounded-xl font-bold shadow-2xl transition-all duration-300 translate-y-[-150%] opacity-0 flex items-center gap-2 pointer-events-none">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        <span id="toast-msg">¡Copiado!</span>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <script>
         const formatMoney = (num) => '$ ' + Number(num).toLocaleString('es-AR');
+        const displayName = (name, isBurger) => {
+            if (isBurger === false) return name;
+            return String(name)
+                .replace(/^(SV|MV|LV)(X?)(?= |$)/, (m, code, x) => code[0] + ' Veggie' + (x ? ' Extra Queso' : ''))
+                .replace(/^(XL|S|M|L)X(?= |$)/, '$1 Extra Queso')
+                .replace('Ched/Bac', 'Papas con Cheddar');
+        };
+        const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const normText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
-        // Configuración (Envío fijado en 4000)
+        const TIME_SLOTS = ['20:30', '20:45', '21:00', '21:15', '21:30', '21:45', '22:00', '22:15', '22:30', '22:45', '23:00', '23:15', '23:30', '23:40'];
+        const SHEET_BURGER_COLS = 21; // Columnas 2 a 22 (máx. 21 datos por horario)
+
         const defaultPrices = {
             base: { S: 12900, M: 14600, L: 16300, XL: 18000, SV: 11500, MV: 12500, LV: 13500, SC: 10000, S2: 12000, M2: 15000 },
             extra: { S: 13200, M: 15100, L: 17100, XL: 19000, SV: 11800, MV: 13000, LV: 14300 },
@@ -294,23 +829,37 @@
             combos: ['S2', 'M2']
         };
 
-        // Estado Global
+        const keyToSize = { '1': 'S', '2': 'M', '3': 'L', '4': 'XL', '5': 'SV', '6': 'MV', '7': 'LV', '8': 'SC', '9': 'S2', '0': 'M2' };
+        const sizeToKey = Object.fromEntries(Object.entries(keyToSize).map(([k, v]) => [v, k]));
+
+        const keyHints = {
+            calc: [
+                ['1–0', 'Hamburguesa'], ['.', 'Queso extra'], ['C', 'Cheddar/Bacon'], ['A', 'Aderezo'],
+                ['E', 'Envío'], ['B', 'Bebida/Extra'], ['Enter', 'Sumar al pedido'], ['Espacio', 'Guardar'],
+                ['↑ ↓', 'Línea'], ['⌫', 'Quitar'], ['Supr', 'Vaciar']
+            ],
+            history: [
+                ['/', 'Buscar nombre'], ['↑ ↓', 'Navegar'], ['P', 'Efectivo'], ['T', 'Transferencia'], ['M', 'Pago mixto'], ['Enter', 'Marcar retirado'],
+                ['C', 'Copiar a planilla'], ['Supr', 'Eliminar'], ['E', 'Ver envíos'], ['R', 'Ver retirados']
+            ],
+            sheet: [['E', 'Cambiar planilla: hamburguesas / envíos']]
+        };
+
         let state = {
-            currentView: 'calc', 
+            currentView: 'calc',
             prices: JSON.parse(JSON.stringify(defaultPrices)),
             order: [],
-            history: [], 
+            history: [],
             envioActive: false,
-            builder: {
-                size: null,
-                cheese: false,
-                cheddar: false,
-                aderezo: false
-            },
-            filters: {
-                showEnvio: false, // Ocultar envíos por defecto
-                showRetired: false // Ocultar retirados por defecto
-            }
+            builder: { size: null, cheese: false, cheddar: false, aderezo: false },
+            filters: { showEnvio: false, showRetired: false },
+            searchQuery: '',
+            selectedOrderId: null,
+            selectedTicketKey: null,
+            saveUnico: false,
+            mixtoOrderId: null,
+            sheetMode: 'burgers',
+            testMode: false
         };
 
         let confirmCallback = null;
@@ -322,44 +871,48 @@
             setSize: (size) => {
                 state.builder.size = size;
                 if (!logic.canCheese(size)) state.builder.cheese = false;
-                if (!logic.canPapas(size)) {
-                    state.builder.cheddar = false;
-                    state.builder.aderezo = false;
-                }
+                if (!logic.canPapas(size)) { state.builder.cheddar = false; state.builder.aderezo = false; }
                 ui.updateAll();
             },
 
             toggleExtra: (type) => {
                 const { size } = state.builder;
-                if (!size) return;
-                
-                if (type === 'cheese' && logic.canCheese(size)) {
+                if (type === 'cheese') {
+                    if (size && !logic.canCheese(size)) return;
                     state.builder.cheese = !state.builder.cheese;
-                } else if ((type === 'cheddar' || type === 'aderezo') && logic.canPapas(size)) {
+                } else if (type === 'cheddar' || type === 'aderezo') {
+                    if (size && !logic.canPapas(size)) return;
                     state.builder[type] = !state.builder[type];
                 }
                 ui.updateAll();
+            },
+
+            priceFor: (size) => {
+                const { cheese, cheddar, aderezo } = state.builder;
+                const isExtra = cheese && logic.canCheese(size);
+                let price = isExtra ? state.prices.extra[size] : state.prices.base[size];
+                if (cheddar && logic.canPapas(size)) price += state.prices.addons.cheddar;
+                if (aderezo && logic.canPapas(size)) price += state.prices.addons.aderezo;
+                return price;
             },
 
             getCurrentBuilderItem: () => {
                 const { size, cheese, cheddar, aderezo } = state.builder;
                 if (!size) return { name: 'Ninguna', price: 0 };
 
-                let isExtra = cheese && logic.canCheese(size);
-                let price = isExtra ? state.prices.extra[size] : state.prices.base[size];
+                const isExtra = cheese && logic.canCheese(size);
                 let name = isExtra ? size + 'X' : size;
+                if (cheddar && logic.canPapas(size)) name += ' + Cheddar/Bacon';
+                if (aderezo && logic.canPapas(size)) name += ' + Ader';
 
-                if (cheddar && logic.canPapas(size)) { price += state.prices.addons.cheddar; name += ' + Ched/Bac'; }
-                if (aderezo && logic.canPapas(size)) { price += state.prices.addons.aderezo; name += ' + Ader'; }
-
-                return { name, price };
+                return { name, price: logic.priceFor(size) };
             },
 
             addToOrder: () => {
                 const { size } = state.builder;
                 if (!size) return;
                 const item = logic.getCurrentBuilderItem();
-                state.order.push({ id: Date.now(), name: item.name, price: item.price, qty: 1, isBurger: true });
+                state.order.push({ id: Date.now() + Math.random(), name: item.name, price: item.price, qty: 1, isBurger: true });
                 state.builder = { size: null, cheese: false, cheddar: false, aderezo: false };
                 ui.updateAll();
             },
@@ -368,7 +921,7 @@
                 const name = document.getElementById('ci-name').value.trim() || 'Extra';
                 const price = parseInt(document.getElementById('ci-price').value) || 0;
                 if (price > 0) {
-                    state.order.push({ id: Date.now(), name, price, qty: 1, isBurger: false });
+                    state.order.push({ id: Date.now() + Math.random(), name, price, qty: 1, isBurger: false });
                     document.getElementById('ci-name').value = '';
                     document.getElementById('ci-price').value = '';
                     ui.closeModal('customItemModal');
@@ -386,31 +939,86 @@
                 ui.updateAll();
             },
 
+            selectTicketLine: (key) => {
+                state.selectedTicketKey = key;
+                ui.updateTicketSelection(false);
+            },
+
+            moveTicketSelection: (dir) => {
+                const keys = ui._visibleTicketKeys;
+                if (!keys.length) return;
+                let i = keys.indexOf(state.selectedTicketKey);
+                if (i < 0) i = dir > 0 ? 0 : keys.length - 1;
+                else i = Math.max(0, Math.min(keys.length - 1, i + dir));
+                state.selectedTicketKey = keys[i];
+                ui.updateTicketSelection(true);
+            },
+
+            removeSelectedOrLastItem: () => {
+                if (state.order.length === 0) return;
+                if (state.selectedTicketKey != null) {
+                    const idx = [...state.order].reverse().findIndex(item => ui.getOrderGroupKey(item) === state.selectedTicketKey);
+                    if (idx !== -1) {
+                        const realIdx = state.order.length - 1 - idx;
+                        state.order.splice(realIdx, 1);
+                        ui.updateAll();
+                        return;
+                    }
+                }
+                state.order.pop();
+                ui.updateAll();
+            },
+
             clearOrderPrompt: () => {
-                if(state.order.length === 0 && !state.envioActive) return;
+                if (state.order.length === 0 && !state.envioActive) return;
                 ui.showConfirm(
-                    'Limpiar Calculadora', 
-                    '¿Deseas vaciar el pedido actual en curso?', 
+                    'Limpiar Calculadora',
+                    '¿Deseas vaciar el pedido actual en curso?',
                     () => {
                         state.order = [];
+                        state.selectedTicketKey = null;
                         state.envioActive = false;
                         state.builder = { size: null, cheese: false, cheddar: false, aderezo: false };
                         ui.updateAll();
                     },
                     'Vaciar',
-                    'bg-red-600'
+                    'bg-red-600 hover:bg-red-500'
                 );
+            },
+
+            slotStatus: (time, wantsUnico) => {
+                const list = state.history.filter(o => o.hasEnvio && o.time === time).sort((a, b) => a.id - b.id);
+                const full = list.length >= 2 || list.some(o => o.unico);
+                const unicoBlocked = !full && !!wantsUnico && list.length >= 1;
+                return { list, full, unicoBlocked, blocked: full || unicoBlocked };
+            },
+
+            toggleUnico: () => {
+                state.saveUnico = !state.saveUnico;
+                ui.refreshSaveModal();
             },
 
             confirmSaveOrder: () => {
                 const name = document.getElementById('so-name').value.trim();
                 const time = document.getElementById('so-time').value;
+                const address = document.getElementById('so-address').value.trim();
                 const errorSpan = document.getElementById('so-error');
+                const showError = (msg) => { errorSpan.innerText = msg; errorSpan.classList.remove('hidden'); };
 
-                if(!name || !time) {
-                    errorSpan.innerText = '* Por favor ingresa el nombre y el horario.';
-                    errorSpan.classList.remove('hidden');
+                if (!name || !time) {
+                    showError('* Por favor ingresa el nombre y el horario.');
                     return;
+                }
+                if (state.envioActive) {
+                    if (!address) {
+                        showError('* Ingresá la dirección del envío.');
+                        document.getElementById('so-address').focus();
+                        return;
+                    }
+                    if (logic.slotStatus(time, state.saveUnico).blocked) {
+                        showError('* Ese horario no admite más envíos. Elegí otro horario.');
+                        return;
+                    }
                 }
 
                 let sub = 0;
@@ -423,6 +1031,8 @@
                     time,
                     items: [...state.order],
                     hasEnvio: state.envioActive,
+                    address: state.envioActive ? address : '',
+                    unico: state.envioActive && state.saveUnico,
                     total,
                     paid: false,
                     retired: false
@@ -432,52 +1042,475 @@
                 logic.saveHistoryData();
 
                 state.order = [];
+                state.selectedTicketKey = null;
                 state.envioActive = false;
+                state.saveUnico = false;
                 state.builder = { size: null, cheese: false, cheddar: false, aderezo: false };
-                
+
                 ui.closeModal('saveOrderModal');
                 ui.updateAll();
-                
-                // Si el nuevo pedido es con envío pero tenemos el filtro activo, forzamos la vista para que el usuario lo vea
+
                 if (newOrder.hasEnvio) state.filters.showEnvio = true;
-                
+                state.selectedOrderId = newOrder.id;
                 logic.switchView('history');
+            },
+
+            // ---------- MODO PRUEBA (código SCRIPTTEST) ----------
+            // Reemplaza los pedidos en pantalla por pedidos aleatorios. No se guardan: al recargar vuelven los reales.
+            generateTestData: (count = 130) => {
+                const rnd = (n) => Math.floor(Math.random() * n);
+                const pick = (arr) => arr[rnd(arr.length)];
+                const chance = (p) => Math.random() < p;
+                const wpick = (items, weights) => {
+                    let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+                    for (let i = 0; i < items.length; i++) { r -= weights[i]; if (r <= 0) return items[i]; }
+                    return items[items.length - 1];
+                };
+
+                const firstNames = ['Juan', 'María', 'Lucas', 'Sofía', 'Mateo', 'Valentina', 'Nicolás', 'Camila', 'Franco', 'Julieta', 'Agustín', 'Micaela', 'Tomás', 'Florencia', 'Bruno', 'Lucía', 'Ezequiel', 'Carolina', 'Martín', 'Daniela', 'Gonzalo', 'Paula', 'Santiago', 'Romina'];
+                const lastNames = ['Pérez', 'González', 'Rodríguez', 'Fernández', 'López', 'Martínez', 'Gómez', 'Díaz', 'Sosa', 'Romero', 'Álvarez', 'Torres', 'Ruiz', 'Acosta', 'Benítez', 'Medina', 'Herrera', 'Castro'];
+                const nicks = ['Wachin', 'Nievas', 'Fer', 'Grubich', 'Karen', 'Rios', 'Axel', 'Valentino', 'Barreto', 'Castello'];
+                const randName = () => {
+                    const r = Math.random();
+                    if (r < .22) return pick(nicks);
+                    if (r < .45) return pick(firstNames);
+                    if (r < .93) return pick(firstNames) + ' ' + pick(lastNames);
+                    return pick(firstNames) + ' ' + pick(firstNames) + ' ' + pick(lastNames) + ' ' + pick(lastNames); // nombre larguísimo
+                };
+                const streets = ['Av. Colón', 'San Martín', 'Belgrano', 'Rivadavia', 'Sarmiento', 'Mitre', 'Av. Libertad', 'Bv. Illia', 'Los Aromos', 'Independencia'];
+                const randAddress = () => pick(streets) + ' ' + (100 + rnd(2900));
+                const randPrivate = () => pick(['Barrio Los Álamos, Lote ', 'Country Las Rosas, Mz ', 'Barrio Cerrado El Sauce, Casa ']) + (1 + rnd(60));
+
+                const sizes = ['S', 'M', 'L', 'XL', 'SV', 'MV', 'LV', 'SC', 'S2', 'M2'];
+                const sizeW = [22, 28, 16, 6, 6, 7, 4, 5, 3, 3];
+                const slotW = [3, 5, 7, 9, 10, 10, 9, 8, 7, 5, 4, 3, 2, 1]; // pico entre 21:15 y 22:15
+                const drinks = [['Coca Cola 1.5L', 4500], ['Sprite 500ml', 2200], ['Agua mineral', 1800], ['Cerveza lata', 3200], ['Fanta 1.5L', 4300], ['Papas fritas', 5000]];
+
+                const makeBurger = () => {
+                    const size = wpick(sizes, sizeW);
+                    const cheese = logic.canCheese(size) && chance(.25);
+                    const cheddar = logic.canPapas(size) && chance(.2);
+                    const aderezo = logic.canPapas(size) && chance(.15);
+                    let price = cheese ? state.prices.extra[size] : state.prices.base[size];
+                    if (cheddar) price += state.prices.addons.cheddar;
+                    if (aderezo) price += state.prices.addons.aderezo;
+                    let name = cheese ? size + 'X' : size;
+                    if (cheddar) name += ' + Cheddar/Bacon';
+                    if (aderezo) name += ' + Ader';
+                    return { id: Date.now() + Math.random(), name, price, qty: 1, isBurger: true };
+                };
+                const makeItems = () => {
+                    const items = [];
+                    const n = wpick([1, 2, 3, 4, 5], [35, 35, 18, 9, 3]);
+                    for (let i = 0; i < n; i++) items.push(makeBurger());
+                    if (chance(.3)) { const [name, price] = pick(drinks); items.push({ id: Date.now() + Math.random(), name, price, qty: 1, isBurger: false }); }
+                    return items;
+                };
+
+                // Envíos: máx. 2 por horario, o 1 solo si es "Único" (igual que la regla real)
+                const cap = {};
+                TIME_SLOTS.forEach(t => { cap[t] = { n: 0, unico: false }; });
+                const envTarget = Math.min(count, 20 + rnd(7));
+                const envSlots = [];
+                for (let tries = 0; envSlots.length < envTarget && tries < 800; tries++) {
+                    const t = wpick(TIME_SLOTS, slotW);
+                    const c = cap[t];
+                    if (c.unico || c.n >= 2) continue;
+                    const unico = c.n === 0 && chance(.12);
+                    c.n++; if (unico) c.unico = true;
+                    envSlots.push({ time: t, unico });
+                }
+
+                const now = new Date();
+                const nowMins = now.getHours() * 60 + now.getMinutes();
+                const specs = [];
+                for (let i = 0; i < count; i++) {
+                    if (i < envSlots.length) specs.push({ time: envSlots[i].time, envio: true, unico: envSlots[i].unico });
+                    else specs.push({ time: wpick(TIME_SLOTS, slotW), envio: false, unico: false });
+                }
+                for (let i = specs.length - 1; i > 0; i--) { const j = rnd(i + 1); [specs[i], specs[j]] = [specs[j], specs[i]]; } // mezclar
+
+                const base = Date.now();
+                const orders = specs.map((sp, idx) => {
+                    const items = makeItems();
+                    const sub = items.reduce((a, i) => a + i.price * i.qty, 0);
+                    const total = sub + (sp.envio ? state.prices.addons.envio : 0);
+
+                    let paid = chance(.72), payMethod = null, cashAmount = 0;
+                    if (paid) {
+                        const r = Math.random();
+                        if (r < .5) { payMethod = 'efectivo'; cashAmount = total; }
+                        else if (r < .82) { payMethod = 'transferencia'; }
+                        else {
+                            payMethod = 'mixto';
+                            cashAmount = Math.min(total - 100, Math.max(100, Math.round(total * (0.2 + Math.random() * 0.6) / 100) * 100));
+                        }
+                    }
+                    const [h, m] = sp.time.split(':').map(Number);
+                    const retired = (h * 60 + m) <= nowMins && chance(.75);
+
+                    return {
+                        id: base + idx, name: randName(), time: sp.time, items,
+                        hasEnvio: sp.envio,
+                        address: sp.envio ? (sp.unico ? randPrivate() : randAddress()) : '',
+                        unico: sp.unico, total, paid, payMethod, cashAmount, retired
+                    };
+                });
+
+                state.testMode = true;
+                state.history = orders;
+                state.order = [];
+                state.envioActive = false;
+                state.saveUnico = false;
+                state.builder = { size: null, cheese: false, cheddar: false, aderezo: false };
+                state.selectedOrderId = null;
+                state.selectedTicketKey = null;
+                state.searchQuery = '';
+                ui.closeSearchBar(true);
+                ui.updateAll();
+                ui.updateHistoryView();
+                ui.updateSheetView();
+                const envN = orders.filter(o => o.hasEnvio).length;
+                ui.showToast('🧪 ' + count + ' pedidos de prueba (' + envN + ' con envío). No se guardan: recargá para volver.', 4500);
+            },
+
+            // Los pedidos con envío se marcan solos como retirados cuando llega su horario.
+            // Si el usuario toca "Retirado" a mano, el automático ya no vuelve a intervenir en ese pedido.
+            autoRetireEnvios: () => {
+                const now = new Date();
+                // Los horarios de madrugada (00:00-05:59) cuentan como continuación de la noche
+                const norm = (mins) => mins < 360 ? mins + 1440 : mins;
+                const nowMins = norm(now.getHours() * 60 + now.getMinutes());
+                const done = [];
+                state.history.forEach(o => {
+                    if (!o.hasEnvio || o.retired || o.autoRetired) return;
+                    const [h, m] = o.time.split(':').map(Number);
+                    if (nowMins >= norm(h * 60 + m)) { o.retired = true; o.autoRetired = true; done.push(o); }
+                });
+                if (!done.length) return;
+                logic.saveHistoryData();
+                ui.updateHistoryView();
+                ui.updateSheetView();
+                ui.showToast('🛵 Retirado automático: ' + done.map(o => o.name).join(', '));
             },
 
             toggleOrderStatus: (id, field) => {
                 const order = state.history.find(o => o.id === id);
-                if(order) {
+                if (order) {
                     order[field] = !order[field];
+                    if (field === 'retired') order.autoRetired = true;
                     logic.saveHistoryData();
                     ui.updateHistoryView();
                 }
             },
 
-            deleteOrderPrompt: (id) => {
-                ui.showConfirm(
-                    'Eliminar Registro', 
-                    '¿Borrar este pedido del historial permanentemente?', 
-                    () => {
-                        state.history = state.history.filter(o => o.id !== id);
-                        logic.saveHistoryData();
-                        ui.updateHistoryView();
+            toggleSheetMode: () => {
+                state.sheetMode = state.sheetMode === 'envios' ? 'burgers' : 'envios';
+                ui.applySheetMode();
+            },
+
+            toggleSelected: (field) => {
+                if (state.selectedOrderId != null) logic.toggleOrderStatus(state.selectedOrderId, field);
+            },
+
+            // ---------- Exportar resumen de la noche (PDF) ----------
+            // Reparte el total de un pedido en efectivo / transferencia / pendiente de cobro
+            paySplit: (o) => {
+                const pm = logic.payMethodOf(o);
+                if (!pm) return { ef: 0, tr: 0, pend: o.total };
+                if (pm === 'transferencia') return { ef: 0, tr: o.total, pend: 0 };
+                if (pm === 'mixto') { const c = o.cashAmount || 0; return { ef: c, tr: o.total - c, pend: 0 }; }
+                return { ef: o.total, tr: 0, pend: 0 };
+            },
+
+            exportPDF: () => {
+                const JsPDF = window.jspdf && window.jspdf.jsPDF;
+                if (!JsPDF) { ui.showToast('No se pudo cargar el generador de PDF. Revisá la conexión.'); return; }
+                if (state.history.length === 0) { ui.showToast('No hay pedidos para exportar'); return; }
+
+                const money = formatMoney;
+                const orders = [...state.history].sort((a, b) => a.time.localeCompare(b.time) || a.id - b.id);
+
+                let facturado = 0, ef = 0, tr = 0, pend = 0, retirados = 0, envios = 0, envioFees = 0;
+                const products = {};
+                orders.forEach(o => {
+                    facturado += o.total;
+                    const sp = logic.paySplit(o);
+                    ef += sp.ef; tr += sp.tr; pend += sp.pend;
+                    if (o.retired) retirados++;
+                    const sub = o.items.reduce((a, i) => a + i.price * (i.qty || 1), 0);
+                    if (o.hasEnvio) { envios++; envioFees += o.total - sub; }
+                    o.items.forEach(i => {
+                        const key = displayName(i.name, i.isBurger);
+                        const q = i.qty || 1;
+                        if (!products[key]) products[key] = { qty: 0, total: 0 };
+                        products[key].qty += q;
+                        products[key].total += i.price * q;
+                    });
+                });
+                const { totalBurgers, totalCheddar, totalAderezo } = ui.computeDayCounters();
+
+                const doc = new JsPDF({ unit: 'mm', format: 'a4' });
+                const W = doc.internal.pageSize.getWidth();
+                const H = doc.internal.pageSize.getHeight();
+                const M = 14;
+                const now = new Date();
+                let fecha = now.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+                fecha = fecha.charAt(0).toUpperCase() + fecha.slice(1);
+                const hora = now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+
+                // Encabezado
+                doc.setFillColor(17, 24, 39); doc.rect(0, 0, W, 30, 'F');
+                doc.setFillColor(234, 88, 12); doc.rect(0, 30, W, 1.5, 'F');
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(20); doc.setTextColor(255, 255, 255);
+                doc.text('BILLY BROWNS', M, 14);
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(251, 146, 60);
+                doc.text('Resumen de la noche', M, 22);
+                doc.setFontSize(9); doc.setTextColor(209, 213, 219);
+                doc.text(fecha, W - M, 14, { align: 'right' });
+                doc.text('Generado a las ' + hora, W - M, 20, { align: 'right' });
+
+                const heading = (text, y) => {
+                    if (y > H - 40) { doc.addPage(); y = 20; }
+                    doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(234, 88, 12);
+                    doc.text(text, M, y);
+                    return y + 3;
+                };
+                const tableBase = {
+                    margin: { left: M, right: M },
+                    rowPageBreak: 'avoid',
+                    styles: { font: 'helvetica', fontSize: 9, cellPadding: 2, textColor: [31, 41, 55], lineColor: [229, 231, 235], lineWidth: 0.1 },
+                    headStyles: { fillColor: [234, 88, 12], textColor: 255, fontStyle: 'bold' },
+                    alternateRowStyles: { fillColor: [249, 250, 251] }
+                };
+
+                // 1) Resumen general
+                let y = heading('Resumen general', 42);
+                const resumen = [
+                    ['Pedidos', `${orders.length}  (${retirados} retirados, ${orders.length - retirados} pendientes)`],
+                    ['Hamburguesas vendidas', String(totalBurgers)],
+                    ['Extra Cheddar/Bacon', String(totalCheddar)],
+                    ['Aderezos extra', String(totalAderezo)],
+                    ['Envíos', `${envios}  (${money(envioFees)} en envíos)`],
+                    ['Total facturado', money(facturado)],
+                    ['Cobrado en efectivo', money(ef)],
+                    ['Cobrado por transferencia', money(tr)],
+                    ['Pendiente de cobro', money(pend)]
+                ];
+                doc.autoTable({
+                    ...tableBase, startY: y, body: resumen, theme: 'grid',
+                    columnStyles: { 0: { fontStyle: 'bold', cellWidth: 60, fillColor: [243, 244, 246] }, 1: { halign: 'left' } },
+                    didParseCell: (d) => {
+                        if (d.section !== 'body') return;
+                        if (d.row.index === 5) { d.cell.styles.fontStyle = 'bold'; d.cell.styles.fontSize = 11; }
+                        if (d.row.index === 8 && pend > 0 && d.column.index === 1) { d.cell.styles.textColor = [185, 28, 28]; d.cell.styles.fontStyle = 'bold'; }
+                    }
+                });
+
+                // 2) Ventas por producto
+                y = heading('Ventas por producto', doc.lastAutoTable.finalY + 10);
+                const prodRows = Object.entries(products)
+                    .sort((a, b) => b[1].qty - a[1].qty || a[0].localeCompare(b[0]))
+                    .map(([name, v]) => [name, String(v.qty), money(v.total)]);
+                doc.autoTable({
+                    ...tableBase, startY: y, head: [['Producto', 'Cant.', 'Total']], body: prodRows,
+                    columnStyles: { 1: { halign: 'right', cellWidth: 25 }, 2: { halign: 'right', cellWidth: 40 } },
+                    headStyles: { ...tableBase.headStyles }
+                });
+
+                // 3) Detalle de pedidos
+                y = heading('Detalle de pedidos', doc.lastAutoTable.finalY + 10);
+                const payText = (o) => {
+                    const pm = logic.payMethodOf(o);
+                    if (!pm) return 'Sin pagar';
+                    if (pm === 'transferencia') return 'Transferencia';
+                    if (pm === 'mixto') return `Mixto\nEf. ${money(o.cashAmount || 0)}\nTransf. ${money(o.total - (o.cashAmount || 0))}`;
+                    return 'Efectivo';
+                };
+                const orderRows = orders.map(o => {
+                    const lines = o.items.map(i => `${i.qty || 1}× ${displayName(i.name, i.isBurger)}`);
+                    if (o.hasEnvio) lines.push(`Envío: ${o.address || 's/ dirección'}${o.unico ? ' (Único)' : ''}`);
+                    return [o.time, o.name, lines.join('\n'), money(o.total), payText(o), o.retired ? 'Retirado' : 'Pendiente'];
+                });
+                doc.autoTable({
+                    ...tableBase, startY: y,
+                    head: [['Hora', 'Cliente', 'Detalle', 'Total', 'Pago', 'Estado']], body: orderRows,
+                    columnStyles: {
+                        0: { cellWidth: 14, fontStyle: 'bold' }, 1: { cellWidth: 28 }, 2: { cellWidth: 62 },
+                        3: { cellWidth: 24, halign: 'right', fontStyle: 'bold' }, 4: { cellWidth: 30 }, 5: { cellWidth: 24 }
                     },
-                    'Eliminar',
-                    'bg-[#3a1c1c] text-red-400'
-                );
+                    didParseCell: (d) => {
+                        if (d.section !== 'body') return;
+                        if (d.column.index === 4 && d.cell.raw === 'Sin pagar') { d.cell.styles.textColor = [185, 28, 28]; d.cell.styles.fontStyle = 'bold'; }
+                        if (d.column.index === 5 && d.cell.raw === 'Pendiente') d.cell.styles.textColor = [194, 65, 12];
+                    }
+                });
+
+                // Pie con numeración
+                const pages = doc.getNumberOfPages();
+                for (let p = 1; p <= pages; p++) {
+                    doc.setPage(p);
+                    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(156, 163, 175);
+                    doc.text('Billy Browns · Resumen de la noche', M, H - 8);
+                    doc.text(`Página ${p} de ${pages}`, W - M, H - 8, { align: 'right' });
+                }
+
+                const pad = (n) => String(n).padStart(2, '0');
+                doc.save(`Billy-Browns_${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.pdf`);
+                ui.showToast('PDF exportado');
+            },
+
+            // ---------- Pagos: efectivo / transferencia / mixto ----------
+            // Un pedido pagado tiene payMethod = 'efectivo' | 'transferencia' | 'mixto'.
+            // En 'mixto', cashAmount = lo pagado en efectivo; el resto va por transferencia.
+            // Los pedidos viejos con paid=true y sin payMethod se tratan como efectivo.
+            payMethodOf: (order) => order.paid ? (order.payMethod || 'efectivo') : null,
+
+            setPayment: (id, method) => {
+                const order = state.history.find(o => o.id === id);
+                if (!order) return;
+                // Si ya estaba marcado con ese mismo método, se desmarca (vuelve a "sin pagar")
+                if (logic.payMethodOf(order) === method) {
+                    order.paid = false;
+                    order.payMethod = null;
+                    order.cashAmount = 0;
+                } else {
+                    order.paid = true;
+                    order.payMethod = method;
+                    order.cashAmount = method === 'efectivo' ? order.total : 0;
+                }
+                logic.saveHistoryData();
+                ui.updateHistoryView();
+                ui.updateSheetView();
+            },
+
+            setPaymentSelected: (method) => {
+                if (state.selectedOrderId != null) logic.setPayment(state.selectedOrderId, method);
+            },
+
+            openMixtoSelected: () => {
+                if (state.selectedOrderId != null) ui.openMixtoModal(state.selectedOrderId);
+            },
+
+            confirmMixto: () => {
+                const order = state.history.find(o => o.id === state.mixtoOrderId);
+                if (!order) { ui.closeModal('mixtoModal'); return; }
+                const errorSpan = document.getElementById('mx-error');
+                const cash = parseInt(document.getElementById('mx-cash').value, 10);
+                if (!Number.isFinite(cash) || cash <= 0 || cash >= order.total) {
+                    errorSpan.innerText = '* Ingresá un monto mayor a $ 0 y menor a ' + formatMoney(order.total) + '.';
+                    errorSpan.classList.remove('hidden');
+                    return;
+                }
+                order.paid = true;
+                order.payMethod = 'mixto';
+                order.cashAmount = cash;
+                logic.saveHistoryData();
+                state.mixtoOrderId = null;
+                ui.closeModal('mixtoModal');
+                ui.updateHistoryView();
+                ui.updateSheetView();
+            },
+
+            selectOrder: (id) => {
+                state.selectedOrderId = id;
+                ui.updateSelection(false);
+            },
+
+            moveSelection: (dir) => {
+                const ids = ui._visibleIds;
+                if (!ids.length) return;
+                let i = ids.indexOf(state.selectedOrderId);
+                i = i < 0 ? 0 : Math.max(0, Math.min(ids.length - 1, i + dir));
+                state.selectedOrderId = ids[i];
+                ui.updateSelection(true);
+            },
+
+            setSearchQuery: (q) => {
+                state.searchQuery = q || '';
+                ui.updateHistoryView();
+            },
+
+            deleteOrderPrompt: (id) => {
+                ui.showConfirm('Eliminar Registro', '¿Borrar este pedido permanentemente?', () => {
+                    state.history = state.history.filter(o => o.id !== id);
+                    logic.saveHistoryData();
+                    ui.updateHistoryView();
+                    ui.updateSheetView();
+                }, 'Eliminar', 'bg-[#3a1c1c] text-red-400 hover:bg-red-900 hover:text-red-300');
+            },
+
+            deleteSelectedPrompt: () => {
+                if (state.selectedOrderId != null) logic.deleteOrderPrompt(state.selectedOrderId);
             },
 
             clearHistoryPrompt: () => {
-                if(state.history.length === 0) return;
-                ui.showConfirm(
-                    'Borrar todo el registro', 
-                    '¿Estás seguro de que deseas eliminar TODOS los pedidos del día? Esta acción no se puede deshacer.', 
-                    () => {
-                        state.history = [];
-                        logic.saveHistoryData();
-                        ui.updateHistoryView();
+                if (state.history.length === 0) return;
+                ui.showConfirm('Borrar todo', '¿Eliminar TODOS los pedidos del día?', () => {
+                    state.history = [];
+                    logic.saveHistoryData();
+                    ui.updateHistoryView();
+                    ui.updateSheetView();
+                });
+            },
+
+            getOrderSheetCodes: (order) => {
+                const mapCode = (name) => {
+                    const n = name.split(' ')[0];
+                    const map = {
+                        'S': '1', 'SX': "'1.",
+                        'M': '2', 'MX': "'2.",
+                        'L': '3', 'LX': "'3.",
+                        'XL': '4', 'XLX': "'4.",
+                        'SC': 'sc',
+                        'S2': '\ts2', 'M2': '\tm2',
+                        'SV': '1v', 'SVX': "'1v.",
+                        'MV': '2v', 'MVX': "'2v.",
+                        'LV': '3v', 'LVX': "'3v."
+                    };
+                    return map[n] || n;
+                };
+
+                let rowData = [];
+                order.items.forEach(item => {
+                    let isB = item.isBurger;
+                    const baseName = item.name.split(' ')[0].replace('X', '');
+
+                    if (isB === undefined) {
+                        const allSizes = [...config.clasicas, ...config.veggies, ...config.simple, ...config.combos];
+                        isB = allSizes.includes(baseName);
                     }
-                );
+
+                    if (isB) {
+                        const exactName = item.name.split(' ')[0];
+                        const code = mapCode(exactName);
+                        for (let i = 0; i < (item.qty || 1); i++) rowData.push(code);
+                    }
+                });
+                return rowData;
+            },
+
+            copyToSheets: (id) => {
+                const order = state.history.find(o => o.id === id);
+                if (!order) return;
+
+                const rowData = logic.getOrderSheetCodes(order);
+                const textToCopy = rowData.join('\t');
+                const textarea = document.createElement('textarea');
+                textarea.value = textToCopy;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+
+                try {
+                    document.execCommand('copy');
+                    ui.showToast('¡Copiado para planilla!');
+                } catch (err) {
+                    alert("Error al copiar.");
+                }
+
+                document.body.removeChild(textarea);
             },
 
             toggleFilter: (type) => {
@@ -487,44 +1520,47 @@
 
             switchView: (view) => {
                 state.currentView = view;
+                const isCalc = view === 'calc';
+                const isHist = view === 'history';
+                const isSheet = view === 'sheet';
+
                 const viewCalc = document.getElementById('view-calc');
                 const viewHist = document.getElementById('view-history');
-                const tabCalc = document.getElementById('tab-calc');
-                const tabHist = document.getElementById('tab-history');
-                const headerTitle = document.getElementById('header-subtitle');
-                const btnHeaderClear = document.getElementById('btn-header-clear');
+                const viewSheet = document.getElementById('view-sheet');
 
-                if (view === 'calc') {
-                    viewCalc.classList.remove('hidden'); viewCalc.classList.add('flex');
-                    viewHist.classList.add('hidden'); viewHist.classList.remove('flex');
-                    tabCalc.classList.replace('text-gray-500', 'text-orange-500');
-                    tabHist.classList.replace('text-orange-500', 'text-gray-500');
-                    headerTitle.innerText = "Calculadora de Pedidos";
-                    btnHeaderClear.classList.remove('hidden');
-                } else {
-                    viewHist.classList.remove('hidden'); viewHist.classList.add('flex');
-                    viewCalc.classList.add('hidden'); viewCalc.classList.remove('flex');
-                    tabHist.classList.replace('text-gray-500', 'text-orange-500');
-                    tabCalc.classList.replace('text-orange-500', 'text-gray-500');
-                    headerTitle.innerText = "Historial y Seguimiento";
-                    btnHeaderClear.classList.add('hidden');
-                    ui.updateHistoryView();
-                }
+                viewCalc.classList.toggle('hidden', !isCalc);
+                viewCalc.classList.toggle('flex', isCalc);
+                viewHist.classList.toggle('hidden', !isHist);
+                viewHist.classList.toggle('flex', isHist);
+                viewSheet.classList.toggle('hidden', !isSheet);
+                viewSheet.classList.toggle('flex', isSheet);
+
+                document.getElementById('tab-calc').dataset.active = isCalc;
+                document.getElementById('tab-history').dataset.active = isHist;
+                document.getElementById('tab-sheet').dataset.active = isSheet;
+                document.getElementById('tab-calc-pc').dataset.active = isCalc;
+                document.getElementById('tab-history-pc').dataset.active = isHist;
+                document.getElementById('tab-sheet-pc').dataset.active = isSheet;
+
+                const subtitles = {
+                    calc: 'Calculadora de Pedidos',
+                    history: 'Historial y Seguimiento',
+                    sheet: 'Planilla'
+                };
+                document.getElementById('header-subtitle').innerText = subtitles[view] || '';
+                document.getElementById('btn-header-clear').style.display = isCalc ? '' : 'none';
+
+                ui.hideSheetTooltip();
+                ui.updateKeybar(view);
+                if (isHist) ui.updateHistoryView();
+                if (isSheet) ui.updateSheetView();
             },
 
             loadData: () => {
                 const savedPrices = localStorage.getItem('billyPricesV3');
-                if (savedPrices) {
-                    try { state.prices = { ...defaultPrices, ...JSON.parse(savedPrices) }; } catch(e){}
-                } else {
-                    localStorage.removeItem('billyPricesV2'); 
-                    state.prices = JSON.parse(JSON.stringify(defaultPrices));
-                }
-
+                if (savedPrices) try { state.prices = { ...defaultPrices, ...JSON.parse(savedPrices) }; } catch (e) { }
                 const savedHistory = localStorage.getItem('billyHistoryV1');
-                if (savedHistory) {
-                    try { state.history = JSON.parse(savedHistory); } catch(e){}
-                }
+                if (savedHistory) try { state.history = JSON.parse(savedHistory); } catch (e) { }
             },
 
             savePrices: () => {
@@ -538,96 +1574,210 @@
             },
 
             resetPricesPrompt: () => {
-                ui.showConfirm(
-                    'Restaurar Precios', 
-                    '¿Volver a los precios de fábrica por defecto? (Envío $4000)', 
-                    () => {
-                        localStorage.removeItem('billyPricesV3');
-                        state.prices = JSON.parse(JSON.stringify(defaultPrices));
-                        ui.buildSettings();
-                        ui.updateAll();
-                    },
-                    'Restaurar'
-                );
+                ui.showConfirm('Restaurar Precios', '¿Volver a los precios por defecto?', () => {
+                    localStorage.removeItem('billyPricesV3');
+                    state.prices = JSON.parse(JSON.stringify(defaultPrices));
+                    ui.buildSettings();
+                    ui.updateAll();
+                }, 'Restaurar');
             },
 
-            saveHistoryData: () => localStorage.setItem('billyHistoryV1', JSON.stringify(state.history))
+            saveHistoryData: () => { if (state.testMode) return; localStorage.setItem('billyHistoryV1', JSON.stringify(state.history)); }
         };
 
         const ui = {
+            _visibleIds: [],
+            _visibleTicketKeys: [],
+
+            getOrderGroupKey: (item) => item.name + '|' + item.price + '|' + (item.isBurger === false ? 0 : 1),
+
             init: () => {
                 logic.loadData();
                 ui.renderGrids();
                 ui.buildSettings();
                 ui.updateAll();
                 logic.switchView('calc');
+                ui.updateHistoryView();
+                ui.updateSheetView();
+                ui.tickClock();
+                logic.autoRetireEnvios();
+                setInterval(() => { ui.tickClock(); logic.autoRetireEnvios(); }, 10000);
+                document.addEventListener('visibilitychange', () => { if (!document.hidden) logic.autoRetireEnvios(); });
+
+                const timeSel = document.getElementById('so-time');
+                timeSel.addEventListener('change', ui.refreshSaveModal);
+                timeSel.addEventListener('input', ui.refreshSaveModal);
+
+                ui.bindSheetHover('sheetBody');
+                ui.bindSheetHover('enviosBody');
+
+                window.focus();
+                document.body.setAttribute('tabindex', '-1');
+                document.body.focus();
+            },
+
+            tickClock: () => {
+                const el = document.getElementById('clock');
+                if (el) el.innerText = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
             },
 
             openModal: (id) => document.getElementById(id).classList.remove('hidden'),
             closeModal: (id) => document.getElementById(id).classList.add('hidden'),
 
-            showConfirm: (title, msg, callback, acceptText = 'Aceptar', btnColor = 'bg-red-600') => {
+            openCustomItemModal: () => {
+                ui.openModal('customItemModal');
+                setTimeout(() => document.getElementById('ci-name').focus(), 50);
+            },
+
+            toggleSearchBar: () => {
+                const bar = document.getElementById('searchBar');
+                const inp = document.getElementById('order-search-input');
+                if (!bar || !inp) return;
+                const isHidden = bar.classList.contains('hidden');
+                if (isHidden) {
+                    bar.classList.remove('hidden');
+                    setTimeout(() => inp.focus(), 20);
+                } else if (document.activeElement !== inp) {
+                    inp.focus();
+                } else {
+                    ui.closeSearchBar(true);
+                }
+            },
+
+            closeSearchBar: (clearValue = false) => {
+                const bar = document.getElementById('searchBar');
+                const inp = document.getElementById('order-search-input');
+                if (clearValue && inp) {
+                    inp.value = '';
+                    state.searchQuery = '';
+                    ui.updateHistoryView();
+                }
+                if (bar) bar.classList.add('hidden');
+            },
+
+            showConfirm: (title, msg, callback, acceptText = 'Aceptar', btnColor = 'bg-red-600 hover:bg-red-500') => {
                 document.getElementById('confirm-title').innerText = title;
                 document.getElementById('confirm-msg').innerText = msg;
                 const btn = document.getElementById('confirm-yes-btn');
-                btn.innerText = acceptText;
-                btn.className = `flex-1 py-2.5 ${btnColor} rounded-lg text-white font-bold text-sm shadow-lg transition-colors active:scale-95`;
+                btn.innerHTML = esc(acceptText) + ' <kbd class="kbd kbd-hint ml-1">Enter</kbd>';
+                btn.className = `flex-1 py-3 ${btnColor} rounded-xl text-white font-bold text-sm lg:text-base shadow-lg transition-colors active:scale-95`;
                 confirmCallback = callback;
                 ui.openModal('confirmModal');
             },
-            closeConfirm: () => {
-                confirmCallback = null;
-                ui.closeModal('confirmModal');
+            closeConfirm: () => { confirmCallback = null; ui.closeModal('confirmModal'); },
+            confirmYes: () => { const cb = confirmCallback; ui.closeConfirm(); if (cb) cb(); },
+
+            showToast: (msg, ms = 2000) => {
+                const toast = document.getElementById('toast');
+                document.getElementById('toast-msg').innerText = msg;
+                toast.classList.remove('translate-y-[-150%]', 'opacity-0');
+                setTimeout(() => toast.classList.add('translate-y-[-150%]', 'opacity-0'), ms);
             },
-            confirmYes: () => {
-                if(confirmCallback) confirmCallback();
-                ui.closeConfirm();
+
+            openMixtoModal: (id) => {
+                const order = state.history.find(o => o.id === id);
+                if (!order) return;
+                state.mixtoOrderId = id;
+                document.getElementById('mx-info').innerText = order.name + ' · Total ' + formatMoney(order.total);
+                const inp = document.getElementById('mx-cash');
+                inp.max = order.total - 1;
+                inp.value = (order.payMethod === 'mixto' && order.cashAmount) ? order.cashAmount : '';
+                ui.refreshMixtoModal();
+                ui.openModal('mixtoModal');
+                setTimeout(() => { inp.focus(); inp.select(); }, 50);
+            },
+
+            refreshMixtoModal: () => {
+                const order = state.history.find(o => o.id === state.mixtoOrderId);
+                document.getElementById('mx-error').classList.add('hidden');
+                if (!order) return;
+                const cash = parseInt(document.getElementById('mx-cash').value, 10);
+                const valid = Number.isFinite(cash) && cash > 0 && cash < order.total;
+                document.getElementById('mx-rest').innerText = valid ? formatMoney(order.total - cash) : '$ 0';
             },
 
             openSaveOrderModal: () => {
-                if(state.order.length === 0 && !state.envioActive) return;
-                
-                // Lógica de próxima franja horaria
+                if (state.order.length === 0 && !state.envioActive) return;
                 const now = new Date();
                 const currentTotalMins = (now.getHours() * 60) + now.getMinutes();
-                const timeSlots = ['20:30', '20:45', '21:00', '21:15', '21:30', '21:45', '22:00', '22:15', '22:30', '22:45', '23:00', '23:15', '23:30', '23:40'];
-                
-                let nextSlot = timeSlots[0];
-                for (let slot of timeSlots) {
+
+                let nextSlot = TIME_SLOTS[0];
+                for (let slot of TIME_SLOTS) {
                     const [h, m] = slot.split(':').map(Number);
-                    const slotTotalMins = (h * 60) + m;
-                    if (slotTotalMins >= currentTotalMins) {
-                        nextSlot = slot;
-                        break;
-                    }
+                    if ((h * 60) + m >= currentTotalMins) { nextSlot = slot; break; }
                 }
-                
+
                 document.getElementById('so-time').value = nextSlot;
                 document.getElementById('so-name').value = '';
-                document.getElementById('so-error').classList.add('hidden');
+                document.getElementById('so-address').value = '';
+                state.saveUnico = false;
+                ui.refreshSaveModal();
                 ui.openModal('saveOrderModal');
+                setTimeout(() => document.getElementById('so-name').focus(), 50);
+            },
+
+            refreshSaveModal: () => {
+                const envio = state.envioActive;
+                const sel = document.getElementById('so-time');
+                const unico = state.saveUnico;
+
+                document.getElementById('so-envio-box').classList.toggle('hidden', !envio);
+                document.getElementById('so-error').classList.add('hidden');
+                const btn = document.getElementById('so-unico');
+                btn.dataset.on = unico;
+                btn.setAttribute('aria-pressed', unico);
+
+                Array.from(sel.options).forEach(opt => {
+                    opt.textContent = opt.value;
+                    if (!envio) return;
+                    const st = logic.slotStatus(opt.value, unico);
+                    if (st.full) opt.textContent = opt.value + '  ·  COMPLETO';
+                    else if (st.unicoBlocked) opt.textContent = opt.value + '  ·  OCUPADO';
+                    else if (st.list.length) opt.textContent = opt.value + '  ·  ' + st.list.length + ' envío';
+                });
+
+                const box = document.getElementById('so-conflict');
+                const st = envio ? logic.slotStatus(sel.value, unico) : null;
+                if (!st || !st.blocked) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+
+                let title;
+                if (st.full && st.list.length >= 2) title = 'Ya hay dos pedidos para este horario';
+                else if (st.full) title = 'Ya hay un envío Único para este horario';
+                else title = 'Este horario ya tiene envíos: un envío Único necesita el horario libre';
+
+                box.innerHTML = `<div class="conflict-title">⚠️ ${title}</div><ul>` + st.list.map(o =>
+                    `<li><b>${esc(o.name)}</b> — 📍 ${esc(o.address || 'Sin dirección cargada')}${o.unico ? ' <span class="tag-unico">ÚNICO</span>' : ''}</li>`
+                ).join('') + '</ul>';
+                box.classList.remove('hidden');
+            },
+
+            updateKeybar: (view) => {
+                const bar = document.getElementById('keybar');
+                const hints = keyHints[view] || [];
+                bar.classList.toggle('hidden', hints.length === 0);
+                bar.classList.toggle('lg:flex', hints.length > 0);
+                bar.innerHTML = hints.map(([k, label]) =>
+                    `<span class="flex items-center gap-1.5"><kbd class="kbd">${k}</kbd><span>${label}</span></span>`
+                ).join('');
             },
 
             renderGrids: () => {
-                const buildBtns = (arr, id) => {
-                    document.getElementById(id).innerHTML = arr.map(s => 
-                        `<button id="btn-sz-${s}" onclick="logic.setSize('${s}')" class="btn-sz tap-scale bg-btn border border-panel rounded-lg py-2.5 text-xs font-black text-gray-400 transition-colors">${s}</button>`
-                    ).join('');
-                };
-                buildBtns(config.clasicas, 'grid-clasicas');
-                buildBtns(config.veggies, 'grid-veggies');
-                buildBtns(config.simple, 'grid-simple');
-                buildBtns(config.combos, 'grid-combos');
+                Object.entries(config).forEach(([cat, sizes]) => {
+                    document.getElementById('grid-' + cat).innerHTML = sizes.map(s => `
+                        <button id="btn-sz-${s}" data-size="${s}" data-active="false" onclick="logic.setSize('${s}')" class="tile tap-scale" aria-label="${s}">
+                            <kbd class="kbd tile-key">${sizeToKey[s]}</kbd>
+                            <span class="tile-code">${s}</span>
+                            <span class="tile-price">${formatMoney(state.prices.base[s])}</span>
+                        </button>`).join('');
+                });
             },
 
             buildSettings: () => {
                 const cont = document.getElementById('settings-container');
                 let html = '';
                 const sec = (title, keys, cat) => {
-                    html += `<div class="mb-4"><h4 class="text-orange-500 font-black mb-2 uppercase">${title}</h4><div class="grid grid-cols-3 gap-2">`;
-                    keys.forEach(k => {
-                        html += `<div><label class="block text-gray-400 font-bold mb-1">${k}</label><input type="number" id="inp_${cat}_${k}" class="w-full bg-[#0b0e14] border border-gray-700 rounded p-2 text-white font-mono" value="${state.prices[cat][k]}"></div>`;
-                    });
+                    html += `<div class="mb-6"><h4 class="text-orange-500 font-black mb-3 lg:mb-4 uppercase lg:text-base">${title}</h4><div class="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">`;
+                    keys.forEach(k => { html += `<div><label class="block text-gray-400 font-bold mb-1 lg:mb-2 ml-1">${displayName(k)}</label><input type="number" id="inp_${cat}_${k}" class="w-full bg-[#0b0e14] border border-gray-700 rounded-xl p-3 text-white mono lg:text-base focus:border-orange-500 outline-none transition-colors" value="${state.prices[cat][k]}"></div>`; });
                     html += `</div></div>`;
                 };
                 sec('Clásicas & Combos', Object.keys(state.prices.base), 'base');
@@ -636,262 +1786,583 @@
                 cont.innerHTML = html;
             },
 
-            updateAll: () => {
-                ui.updateBuilder();
-                ui.updateOrderList();
-                ui.updateTotals();
-            },
+            updateAll: () => { ui.updateBuilder(); ui.updateOrderList(); ui.updateTotals(); },
 
             updateBuilder: () => {
                 const { size, cheese, cheddar, aderezo } = state.builder;
                 const current = logic.getCurrentBuilderItem();
-                
-                document.getElementById('builder-title').innerText = `NUEVA HAMBURGUESA — ${formatMoney(current.price)}`;
 
-                document.querySelectorAll('.btn-sz').forEach(btn => {
-                    const bSize = btn.id.replace('btn-sz-', '');
-                    btn.className = "btn-sz tap-scale bg-btn border border-panel rounded-lg py-2 text-[13px] font-black text-gray-500 transition-all";
-                    btn.innerText = bSize; 
+                document.getElementById('builder-name').innerText = size ? displayName(current.name) : 'Elegí una hamburguesa';
+                document.getElementById('builder-price').innerText = size ? formatMoney(current.price) : '$ 0';
+                document.getElementById('btn-add').disabled = !size;
 
-                    if (bSize === size) {
-                        if (config.clasicas.includes(size)) btn.className = "btn-sz tap-scale bg-orange-600/20 border border-orange-500 rounded-lg py-2 text-[13px] font-black text-orange-400 transition-all shadow-[0_0_10px_rgba(249,115,22,0.15)]";
-                        if (config.veggies.includes(size)) btn.className = "btn-sz tap-scale bg-green-500/20 border border-green-500 rounded-lg py-2 text-[13px] font-black text-green-400 transition-all shadow-[0_0_10px_rgba(34,197,94,0.15)]";
-                        if (config.simple.includes(size)) btn.className = "btn-sz tap-scale bg-yellow-500/20 border border-yellow-500 rounded-lg py-2 text-[13px] font-black text-yellow-400 transition-all shadow-[0_0_10px_rgba(234,179,8,0.15)]";
-                        if (config.combos.includes(size)) btn.className = "btn-sz tap-scale bg-purple-500/20 border border-purple-500 rounded-lg py-2 text-[13px] font-black text-purple-400 transition-all shadow-[0_0_10px_rgba(168,85,247,0.15)]";
-                        
-                        if (cheese && logic.canCheese(size)) btn.innerText = size + 'X';
-                    }
+                document.querySelectorAll('.tile').forEach(tile => {
+                    const s = tile.dataset.size;
+                    const active = s === size;
+                    tile.dataset.active = active;
+                    tile.querySelector('.tile-code').innerText = (active && cheese && logic.canCheese(s)) ? s + 'X' : s;
+                    tile.querySelector('.tile-price').innerText = formatMoney(logic.priceFor(s));
                 });
 
                 const styleExt = (id, active, allowed) => {
-                    const el = document.getElementById(id);
-                    if (!allowed) {
-                        el.className = "tap-scale flex flex-col items-center justify-center py-1.5 bg-[#0b0e14] border border-panel rounded-lg opacity-40 cursor-not-allowed";
-                        el.querySelector('span').classList.replace('text-white', 'text-gray-600');
-                        el.querySelector('span').classList.replace('text-gray-300', 'text-gray-600');
-                    } else if (active) {
-                        el.className = "tap-scale flex flex-col items-center justify-center py-1.5 bg-blue-600/20 border border-blue-500 rounded-lg transition-colors";
-                        el.querySelector('span').classList.replace('text-gray-600', 'text-blue-400');
-                        el.querySelector('span').classList.replace('text-gray-300', 'text-blue-400');
-                    } else {
-                        el.className = "tap-scale flex flex-col items-center justify-center py-1.5 bg-btn border border-panel rounded-lg transition-colors";
-                        el.querySelector('span').classList.replace('text-blue-400', 'text-gray-300');
-                        el.querySelector('span').classList.replace('text-gray-600', 'text-gray-300');
-                    }
+                    document.getElementById(id).dataset.state = !allowed ? 'disabled' : (active ? 'on' : 'off');
                 };
-
-                styleExt('btn-cheese', cheese, logic.canCheese(size));
-                styleExt('btn-cheddar', cheddar, logic.canPapas(size));
-                styleExt('btn-aderezo', aderezo, logic.canPapas(size));
+                styleExt('btn-cheese', cheese, !size || logic.canCheese(size));
+                styleExt('btn-cheddar', cheddar, !size || logic.canPapas(size));
+                styleExt('btn-aderezo', aderezo, !size || logic.canPapas(size));
 
                 const txtCheese = document.getElementById('text-cheese-price');
                 if (size && logic.canCheese(size)) {
-                    const diff = state.prices.extra[size] - state.prices.base[size];
-                    txtCheese.innerText = '+$ ' + diff.toLocaleString('es-AR');
-                } else {
-                    txtCheese.innerText = 'Varía';
+                    txtCheese.innerText = '+$ ' + (state.prices.extra[size] - state.prices.base[size]).toLocaleString('es-AR');
+                } else { txtCheese.innerText = 'Varía'; }
+                document.getElementById('text-cheddar-price').innerText = '+$ ' + state.prices.addons.cheddar.toLocaleString('es-AR');
+                document.getElementById('text-aderezo-price').innerText = '+$ ' + state.prices.addons.aderezo.toLocaleString('es-AR');
+            },
+
+            updateTicketSelection: (scroll) => {
+                document.querySelectorAll('#orderList .ticket-item').forEach(el => {
+                    el.classList.toggle('selected', el.dataset.tkey === state.selectedTicketKey);
+                });
+                if (scroll) {
+                    const sel = document.querySelector('#orderList .ticket-item.selected');
+                    if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
                 }
             },
 
             updateOrderList: () => {
                 const list = document.getElementById('orderList');
                 const empty = document.getElementById('emptyState');
-                Array.from(list.children).forEach(c => { if(c.id !== 'emptyState') c.remove(); });
+                Array.from(list.children).forEach(c => { if (c.id !== 'emptyState') c.remove(); });
+
+                document.getElementById('ticket-count').innerText = state.order.length + (state.order.length === 1 ? ' item' : ' items');
 
                 if (state.order.length === 0) {
+                    state.selectedTicketKey = null;
+                    ui._visibleTicketKeys = [];
                     empty.classList.remove('hidden');
                 } else {
                     empty.classList.add('hidden');
+                    const groups = [];
                     state.order.forEach(item => {
+                        const key = ui.getOrderGroupKey(item);
+                        const g = groups.find(x => x.key === key);
+                        if (g) { g.ids.push(item.id); g.qty += (item.qty || 1); }
+                        else groups.push({ key, name: item.name, price: item.price, isBurger: item.isBurger, ids: [item.id], qty: item.qty || 1 });
+                    });
+
+                    ui._visibleTicketKeys = groups.map(g => g.key);
+                    if (state.selectedTicketKey != null && !ui._visibleTicketKeys.includes(state.selectedTicketKey)) {
+                        state.selectedTicketKey = ui._visibleTicketKeys[ui._visibleTicketKeys.length - 1] || null;
+                    }
+
+                    groups.forEach(g => {
                         const div = document.createElement('div');
-                        div.className = "bg-btn border border-panel p-2 rounded-lg flex justify-between items-center";
+                        div.className = 'ticket-item' + (g.key === state.selectedTicketKey ? ' selected' : '');
+                        div.dataset.tkey = g.key;
+                        div.onclick = () => logic.selectTicketLine(g.key);
+                        const unitHtml = g.qty >= 2 ? `<span class="t-unit-price">${formatMoney(g.price)} c/u</span>` : '';
                         div.innerHTML = `
-                            <div class="flex flex-col overflow-hidden mr-2">
-                                <span class="font-bold text-gray-200 text-xs truncate leading-tight">${item.name}</span>
-                                <span class="text-orange-400 font-mono font-bold text-xs mt-0.5">${formatMoney(item.price)}</span>
-                            </div>
-                            <button onclick="logic.removeItem(${item.id})" class="tap-scale shrink-0 w-8 h-8 rounded-lg bg-panel border border-gray-700 text-gray-400 flex items-center justify-center">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            <span class="t-qty">${g.qty}×</span>
+                            <span class="t-name">${esc(displayName(g.name, g.isBurger))}</span>
+                            ${unitHtml}
+                            <span class="t-price">${formatMoney(g.price * g.qty)}</span>
+                            <button onclick="event.stopPropagation(); logic.removeItem(${g.ids[g.ids.length - 1]})" class="t-del tap-scale" title="Quitar uno">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
                             </button>
                         `;
                         list.appendChild(div);
                     });
-                    list.scrollTop = list.scrollHeight;
+                    if (state.selectedTicketKey != null) ui.updateTicketSelection(true);
+                    else list.scrollTop = list.scrollHeight;
                 }
 
-                const bEnv = document.getElementById('btn-envio');
-                if (state.envioActive) {
-                    bEnv.className = "tap-scale flex-1 bg-[#474bff]/20 border border-[#474bff] text-[#8e92ff] rounded-lg py-2 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors";
-                    document.getElementById('text-envio').innerText = "Envío Añadido";
-                } else {
-                    bEnv.className = "tap-scale flex-1 bg-panel border border-panel text-gray-300 rounded-lg py-2 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors";
-                    document.getElementById('text-envio').innerText = "Añadir Envío";
-                }
+                document.getElementById('btn-envio').dataset.on = state.envioActive;
+                document.getElementById('text-envio').innerText = state.envioActive ? 'Envío Añadido' : 'Añadir Envío';
             },
 
             updateTotals: () => {
                 let sub = 0;
                 state.order.forEach(i => sub += i.price);
                 document.getElementById('tot-sub').innerText = formatMoney(sub);
-                
+
+                document.getElementById('row-sub').classList.toggle('hidden', !state.envioActive);
+                document.getElementById('row-sep').classList.toggle('hidden', !state.envioActive);
+
                 const rowEnvio = document.getElementById('row-envio');
                 if (state.envioActive) {
                     rowEnvio.classList.remove('hidden');
                     document.getElementById('tot-envio').innerText = formatMoney(state.prices.addons.envio);
-                } else {
-                    rowEnvio.classList.add('hidden');
-                }
+                } else rowEnvio.classList.add('hidden');
 
-                const total = sub + (state.envioActive ? state.prices.addons.envio : 0);
-                document.getElementById('tot-total').innerText = formatMoney(total);
+                document.getElementById('tot-total').innerText = formatMoney(sub + (state.envioActive ? state.prices.addons.envio : 0));
+                document.getElementById('btn-save').style.opacity = (state.order.length === 0 && !state.envioActive) ? '0.45' : '';
             },
 
-            updateHistoryView: () => {
-                // Actualizar estilos de los botones de filtro
-                const btnEnvio = document.getElementById('btn-filter-envio');
-                const btnRetired = document.getElementById('btn-filter-retired');
-                
-                if (state.filters.showEnvio) {
-                    btnEnvio.className = "tap-scale text-[10px] font-black uppercase tracking-wider px-2 py-1.5 rounded-lg bg-[#474bff]/20 text-[#8e92ff] border border-[#474bff]/50 transition-colors";
-                } else {
-                    btnEnvio.className = "tap-scale text-[10px] font-black uppercase tracking-wider px-2 py-1.5 rounded-lg border border-gray-700 text-gray-500 bg-btn transition-colors";
+            updateSelection: (scroll) => {
+                document.querySelectorAll('.order-row').forEach(r => {
+                    r.classList.toggle('selected', Number(r.dataset.oid) === state.selectedOrderId);
+                });
+                if (scroll) {
+                    const sel = document.querySelector('.order-row.selected');
+                    if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: 'nearest' });
                 }
+            },
 
-                if (state.filters.showRetired) {
-                    btnRetired.className = "tap-scale text-[10px] font-black uppercase tracking-wider px-2 py-1.5 rounded-lg bg-orange-600/20 text-orange-400 border border-orange-500/50 transition-colors";
-                } else {
-                    btnRetired.className = "tap-scale text-[10px] font-black uppercase tracking-wider px-2 py-1.5 rounded-lg border border-gray-700 text-gray-500 bg-btn transition-colors";
-                }
-
-                // Cálculo total de hamburguesas vendidas en el día (independiente de los filtros visuales)
-                let totalBurgers = 0;
+            computeDayCounters: () => {
+                let totalBurgers = 0, totalCheddar = 0, totalAderezo = 0;
                 state.history.forEach(order => {
                     order.items.forEach(item => {
                         let isB = item.isBurger;
-                        
-                        // Extraemos la primera palabra del nombre (ej: "S2", "S", "M") para identificar el tamaño
                         const baseName = item.name.split(' ')[0].replace('X', '');
-                        
-                        // Compatibilidad con pedidos guardados antes de esta actualización
-                        if (isB === undefined) {
-                            const allSizes = [...config.clasicas, ...config.veggies, ...config.simple, ...config.combos];
-                            isB = allSizes.includes(baseName);
-                        }
-                        
-                        if (isB) {
-                            // Si pertenece a la categoría de combos, vale x2, sino x1
-                            const multiplier = config.combos.includes(baseName) ? 2 : 1;
-                            totalBurgers += (item.qty || 1) * multiplier;
-                        }
+                        if (isB === undefined) isB = [...config.clasicas, ...config.veggies, ...config.simple, ...config.combos].includes(baseName);
+
+                        if (isB) totalBurgers += (item.qty || 1) * (config.combos.includes(baseName) ? 2 : 1);
+                        if (item.name.includes('+ Cheddar/Bacon')) totalCheddar += (item.qty || 1);
+                        if (item.name.includes('+ Ader')) totalAderezo += (item.qty || 1);
                     });
                 });
+                return { totalBurgers, totalCheddar, totalAderezo };
+            },
+
+                        updateHistoryView: () => {
+                document.getElementById('btn-filter-envio').dataset.on = state.filters.showEnvio;
+                document.getElementById('btn-filter-retired').dataset.on = state.filters.showRetired;
+                const searchBtn = document.getElementById('btn-search-order');
+                if (searchBtn) searchBtn.dataset.on = Boolean(state.searchQuery.trim());
+
+                const { totalBurgers, totalCheddar, totalAderezo } = ui.computeDayCounters();
+                let sumTotal = 0, sumPaid = 0, sumPaidEf = 0, sumPaidTr = 0, pendingOrders = 0;
+
+                state.history.forEach(order => {
+                    sumTotal += order.total;
+                    if (order.paid) {
+                        sumPaid += order.total;
+                        if (order.payMethod === 'transferencia') sumPaidTr += order.total;
+                        else if (order.payMethod === 'mixto') { sumPaidEf += (order.cashAmount || 0); sumPaidTr += order.total - (order.cashAmount || 0); }
+                        else sumPaidEf += order.total;
+                    }
+                    if (!order.retired) pendingOrders++;
+                });
+
                 document.getElementById('history-burger-count').innerText = totalBurgers;
+                document.getElementById('history-cheddar-count').innerText = totalCheddar;
+                document.getElementById('history-aderezo-count').innerText = totalAderezo;
+
+                const badge = document.getElementById('badge-pending');
+                badge.innerText = pendingOrders;
+                badge.style.display = pendingOrders > 0 ? 'inline-flex' : 'none';
 
                 const list = document.getElementById('historyList');
                 list.innerHTML = '';
-                
-                // Aplicamos los filtros para mostrar/ocultar según el estado de las variables
-                const filteredHistory = state.history.filter(order => {
-                    if (order.retired && !state.filters.showRetired) return false;
-                    if (order.hasEnvio && !state.filters.showEnvio) return false;
-                    return true;
-                });
 
-                if(filteredHistory.length === 0) {
-                    list.innerHTML = `
-                        <div class="flex flex-col items-center justify-center h-full text-gray-600 opacity-50 mt-10">
-                            <svg class="w-12 h-12 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
-                            <span class="font-bold text-sm uppercase tracking-widest text-center px-4">Sin pedidos<br><span class="text-[10px] font-normal tracking-normal">(Prueba revisar los filtros de Envío o Retirados arriba)</span></span>
-                        </div>
-                    `;
+                const q = normText(state.searchQuery);
+                const filtered = state.history.filter(o =>
+                    (!o.retired || state.filters.showRetired) &&
+                    (!o.hasEnvio || state.filters.showEnvio) &&
+                    (!q || normText(o.name).includes(q))
+                );
+                const sorted = [...filtered].sort((a, b) => a.time.localeCompare(b.time) || a.id - b.id);
+                const ids = sorted.map(o => o.id);
+
+                if (!ids.includes(state.selectedOrderId)) {
+                    const prevIdx = ui._visibleIds.indexOf(state.selectedOrderId);
+                    state.selectedOrderId = ids.length ? ids[Math.max(0, Math.min(prevIdx < 0 ? 0 : prevIdx, ids.length - 1))] : null;
+                }
+                ui._visibleIds = ids;
+
+                if (sorted.length === 0) {
+                    const msg = q
+                        ? `Sin coincidencias para "${esc(state.searchQuery)}"<br><span class="text-[10px] lg:text-xs font-normal tracking-normal">(Probá borrar la búsqueda o revisar los filtros)</span>`
+                        : `Sin pedidos<br><span class="text-[10px] lg:text-xs font-normal tracking-normal">(Probá revisar los filtros de arriba)</span>`;
+                    list.innerHTML = `<div class="flex flex-col items-center justify-center h-full text-gray-600 opacity-50 mt-10 lg:mt-20"><svg class="w-12 h-12 lg:w-16 lg:h-16 mb-3 lg:mb-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg><span class="font-bold text-sm lg:text-lg uppercase tracking-widest text-center px-4">${msg}</span></div>`;
                     return;
                 }
 
-                const sorted = [...filteredHistory].sort((a,b) => a.time.localeCompare(b.time));
-
                 sorted.forEach(order => {
-                    const envioClasses = order.hasEnvio 
-                        ? "bg-blue-600/20 text-blue-400 border-blue-500/50" 
-                        : "bg-panel border-gray-800 text-gray-600 opacity-40 cursor-default";
-                    
-                    const pagoClasses = order.paid 
-                        ? "bg-green-600/20 text-green-400 border-green-500/50 shadow-[0_0_10px_rgba(22,163,74,0.15)]" 
-                        : "bg-btn border-gray-700 text-gray-400";
-
-                    const retiradoClasses = order.retired 
-                        ? "bg-orange-600/20 text-orange-400 border-orange-500/50 shadow-[0_0_10px_rgba(249,115,22,0.15)]" 
-                        : "bg-btn border-gray-700 text-gray-400";
-
-                    // Colores de la tarjeta principal (Verde pastel oscuro si está pagado)
-                    let cardClasses = order.retired
-                        ? "bg-panel border border-gray-800 rounded-xl p-3 mb-3 opacity-60 transition-all duration-300 shadow-sm"
-                        : "bg-panel border border-gray-600 rounded-xl p-3 mb-3 transition-all duration-300 shadow-md";
-
-                    if (order.paid) {
-                        cardClasses = order.retired
-                            ? "bg-[#112417] border border-[#1b3d26] rounded-xl p-3 mb-3 opacity-60 transition-all duration-300 shadow-sm"
-                            : "bg-[#163321] border border-[#275c3b] rounded-xl p-3 mb-3 transition-all duration-300 shadow-md shadow-green-900/20";
-                    }
-
-                    // Cálculo detallado de items y envío
                     const subtotal = order.items.reduce((acc, curr) => acc + (curr.price * curr.qty), 0);
-                    const envioPrice = order.total - subtotal; // Forma más segura de saber el precio histórico que tuvo el envío
+                    let itemsText = order.items.map(i => `<div class="flex justify-between items-center gap-3 py-0.5"><span class="min-w-0 break-words"><b class="text-gray-300">${i.qty}×</b> <span class="text-gray-300">${esc(displayName(i.name, i.isBurger))}</span></span><span class="text-gray-500 mono shrink-0">${formatMoney(i.price * i.qty)}</span></div>`).join('');
+                    if (order.hasEnvio) itemsText += `<div class="flex justify-between items-center gap-3 py-1 mt-1.5 border-t border-gray-700/50"><span class="font-bold text-[#7c83ff]">🛵 Envío</span><span class="text-[#7c83ff] mono shrink-0 font-bold">${formatMoney(order.total - subtotal)}</span></div>`;
 
-                    let itemsText = order.items.map(i => `
-                        <div class="flex justify-between items-center py-0.5">
-                            <span class="truncate pr-2"><span class="font-bold text-gray-300">${i.qty}x</span> <span class="text-gray-300">${i.name}</span></span>
-                            <span class="text-gray-400 font-mono shrink-0">${formatMoney(i.price * i.qty)}</span>
-                        </div>
-                    `).join('');
-
-                    if (order.hasEnvio) {
-                        itemsText += `
-                        <div class="flex justify-between items-center py-1 mt-1 border-t border-gray-700/50">
-                            <span class="truncate pr-2 font-bold text-[#7c83ff]">🛵 Envío</span>
-                            <span class="text-[#7c83ff] font-mono shrink-0 font-bold">${formatMoney(envioPrice)}</span>
-                        </div>
-                        `;
-                    }
+                    const pm = logic.payMethodOf(order);
+                    const cashCls = 'act tap-scale' + (pm === 'efectivo' ? ' pay-on' : '');
+                    const transfCls = 'act tap-scale' + (pm === 'transferencia' ? ' pay-transf' : '');
+                    const mixtoCls = 'act tap-scale' + (pm === 'mixto' ? ' pay-mixto' : '');
+                    const mixtoText = pm === 'mixto'
+                        ? `🔀 ${formatMoney(order.cashAmount)} ef. + ${formatMoney(order.total - order.cashAmount)} tr.`
+                        : '🔀 Mixto';
 
                     const div = document.createElement('div');
-                    div.className = cardClasses;
+                    div.className = 'order-row' + (order.paid ? ' paid' : '') + (order.retired ? ' retired' : '') + (order.id === state.selectedOrderId ? ' selected' : '');
+                    div.dataset.oid = order.id;
+                    div.onclick = () => logic.selectOrder(order.id);
                     div.innerHTML = `
-                        <div class="flex justify-between items-center mb-3">
-                            <div class="font-black text-white text-2xl truncate pr-2 capitalize tracking-tight">${order.name}</div>
-                            <div class="font-mono text-gray-300 bg-gray-800 border border-gray-700 px-2 py-1 rounded-lg text-sm shrink-0 flex items-center gap-1.5 shadow-inner">
-                                <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                ${order.time}
-                            </div>
+                        <div class="or-time"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>${esc(order.time)}</div>
+                        <div class="or-name">
+                            <div class="or-name-text">${esc(order.name)}</div>
+                            ${order.hasEnvio ? `<div class="flex flex-wrap gap-1.5"><span class="chip-envio">🛵 Envío</span>${order.unico ? '<span class="chip-unico">★ Único</span>' : ''}</div>` : ''}
+                            ${order.hasEnvio && order.address ? `<div class="or-addr">📍 ${esc(order.address)}</div>` : ''}
                         </div>
-                        
-                        <div class="text-xs text-gray-400 mb-4 leading-relaxed bg-[#0b0e14]/60 p-2 rounded-lg border border-gray-800/80">
-                            ${itemsText || '<i class="text-gray-600">Sin items</i>'}
-                        </div>
-                        
-                        <div class="flex justify-between items-end mb-3 border-b border-gray-800 pb-3">
-                            <span class="text-gray-400 font-bold text-xs uppercase tracking-wider">Total Final:</span>
-                            <span class="text-orange-500 font-black text-xl font-mono leading-none">${formatMoney(order.total)}</span>
-                        </div>
-                        
-                        <div class="flex gap-1.5">
-                            <div class="flex-1 text-[10px] py-2 rounded-lg font-black uppercase tracking-wider flex items-center justify-center gap-1 border ${envioClasses}">
-                                🛵 Envío
-                            </div>
-                            <button onclick="logic.toggleOrderStatus(${order.id}, 'paid')" class="tap-scale flex-1 text-[10px] py-2 rounded-lg font-black uppercase tracking-wider flex items-center justify-center gap-1 border transition-colors ${pagoClasses}">
-                                💲 Pago
-                            </button>
-                            <button onclick="logic.toggleOrderStatus(${order.id}, 'retired')" class="tap-scale flex-[1.2] text-[10px] py-2 rounded-lg font-black uppercase tracking-wider flex items-center justify-center gap-1 border transition-colors ${retiradoClasses}">
-                                ✅ Retirado
-                            </button>
-                            <button onclick="logic.deleteOrderPrompt(${order.id})" class="tap-scale shrink-0 w-9 flex items-center justify-center rounded-lg bg-[#3a1c1c] text-red-400 border border-[#4a2424]">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                            </button>
+                        <div class="or-items">${itemsText || '<i class="text-gray-600">Sin items</i>'}</div>
+                        <div class="or-total">${formatMoney(order.total)}</div>
+                        <div class="or-actions">
+                            <button onclick="event.stopPropagation(); logic.selectOrder(${order.id}); logic.setPayment(${order.id}, 'efectivo')" class="${cashCls}">💲 Efectivo <kbd class="kbd kbd-hint">P</kbd></button>
+                            <button onclick="event.stopPropagation(); logic.selectOrder(${order.id}); logic.setPayment(${order.id}, 'transferencia')" class="${transfCls}">🏦 Transf. <kbd class="kbd kbd-hint">T</kbd></button>
+                            <button onclick="event.stopPropagation(); logic.selectOrder(${order.id}); ui.openMixtoModal(${order.id})" class="${mixtoCls}">${mixtoText} <kbd class="kbd kbd-hint">M</kbd></button>
+                            <button onclick="logic.toggleOrderStatus(${order.id}, 'retired')" class="act tap-scale ${order.retired ? 'ret-on' : ''}">✅ Retirado <kbd class="kbd kbd-hint">↵</kbd></button>
+                            <button onclick="logic.copyToSheets(${order.id})" title="Copiar para planilla (C)" class="act icon copy tap-scale">📋</button>
+                            <button onclick="logic.deleteOrderPrompt(${order.id})" title="Eliminar (Supr)" class="act icon danger tap-scale"><svg class="w-4 h-4 lg:w-5 lg:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>
                         </div>
                     `;
                     list.appendChild(div);
                 });
+                ui.updateSelection(true);
+            },
+
+            // ---------- PLANILLA (VISUAL) ----------
+            updateSheetView: () => {
+                const head = document.getElementById('sheetHead');
+                const body = document.getElementById('sheetBody');
+                const foot = document.getElementById('sheetFoot');
+                ui.updateEnviosSheet();
+                if (!head || !body || !foot) return;
+
+                let headHtml = '<tr><th class="col-time">Hora</th>';
+                for (let c = 1; c <= SHEET_BURGER_COLS; c++) {
+                    headHtml += `<th>${c}</th>`;
+                }
+                headHtml += '</tr>';
+                head.innerHTML = headHtml;
+
+                const ordersByTime = Object.fromEntries(TIME_SLOTS.map(t => [t, []]));
+                [...state.history]
+                    .sort((a, b) => a.id - b.id)
+                    .forEach(order => {
+                        if (ordersByTime[order.time]) ordersByTime[order.time].push(order);
+                    });
+
+                let bodyHtml = '';
+                TIME_SLOTS.forEach(slot => {
+                    const cells = [];
+                    ordersByTime[slot].forEach(order => {
+                        const rawCodes = logic.getOrderSheetCodes(order);
+                        rawCodes.forEach(raw => {
+                            if (raw.startsWith('\t')) {
+                                cells.push({ code: '', orderId: order.id, isEnvio: order.hasEnvio });
+                                cells.push({ code: raw.slice(1).replace(/^'/, ''), orderId: order.id, isEnvio: order.hasEnvio });
+                            } else {
+                                cells.push({ code: raw.replace(/^'/, ''), orderId: order.id, isEnvio: order.hasEnvio });
+                            }
+                        });
+                    });
+
+                    const overflow = Math.max(0, cells.length - SHEET_BURGER_COLS);
+                    bodyHtml += `<tr><td class="col-time">${esc(slot)}</td>`;
+                    for (let i = 0; i < SHEET_BURGER_COLS; i++) {
+                        const cell = cells[i];
+                        if (cell) {
+                            const extraBadge = (i === SHEET_BURGER_COLS - 1 && overflow > 0)
+                                ? ` <span class="text-[10px] text-orange-400">+${overflow}</span>`
+                                : '';
+                            bodyHtml += `<td class="sheet-cell" data-oid="${cell.orderId}" data-envio="${cell.isEnvio}">${esc(cell.code)}${extraBadge}</td>`;
+                        } else {
+                            bodyHtml += `<td class="sheet-cell"></td>`;
+                        }
+                    }
+                    bodyHtml += '</tr>';
+                });
+                body.innerHTML = bodyHtml;
+
+                const { totalBurgers, totalCheddar, totalAderezo } = ui.computeDayCounters();
+                foot.innerHTML = `
+                    <tr>
+                        <td class="col-time text-[11px] uppercase tracking-wider text-gray-300">Total</td>
+                        <td colspan="7" class="text-left px-2.5 text-gray-200">
+                            🍔 Hamburguesas: <span class="text-orange-400 mono ml-1">${totalBurgers}</span>
+                        </td>
+                        <td colspan="7" class="text-left px-2.5 text-gray-200">
+                            🥓 Cheddar/Bacon: <span class="text-orange-400 mono ml-1">${totalCheddar}</span>
+                        </td>
+                        <td colspan="7" class="text-left px-2.5 text-gray-200">
+                            🥣 Aderezos extra: <span class="text-orange-400 mono ml-1">${totalAderezo}</span>
+                        </td>
+                    </tr>
+                `;
+            },
+
+            promptScriptTest: () => {
+                ui.showConfirm(
+                    'Modo prueba',
+                    'Se reemplazan los pedidos actuales por 130 pedidos aleatorios de prueba. No se guardan: al recargar la página vuelven tus pedidos reales.',
+                    () => logic.generateTestData(130),
+                    'Generar',
+                    'bg-orange-600 hover:bg-orange-500'
+                );
+            },
+
+            applySheetMode: () => {
+                const env = state.sheetMode === 'envios';
+                document.getElementById('sheet-burgers-wrap').style.display = env ? 'none' : '';
+                document.getElementById('sheet-envios-wrap').style.display = env ? '' : 'none';
+                document.getElementById('sheet-title').innerText = env ? 'Planilla de envíos' : 'Planilla de hamburguesas';
+                document.getElementById('sheet-mode-label').innerText = env ? '🍔 Planilla de hamburguesas' : '🛵 Planilla de envíos';
+                ui.hideSheetTooltip();
+                ui.updateSheetView();
+            },
+
+            // ---------- PLANILLA DE ENVÍOS ----------
+            // 3 bloques de 5 horarios (el último termina en "0" = envíos reprogramados, sin lógica todavía).
+            // Cada horario admite 2 envíos (2 filas); un envío "Único" fusiona las 2 filas en una sola.
+            updateEnviosSheet: () => {
+                const body = document.getElementById('enviosBody');
+                const foot = document.getElementById('enviosFoot');
+                if (!body || !foot) return;
+
+                const envOrders = state.history.filter(o => o.hasEnvio).sort((a, b) => a.id - b.id);
+                const bySlot = {};
+                envOrders.forEach(o => { (bySlot[o.time] = bySlot[o.time] || []).push(o); });
+
+                const blocks = [TIME_SLOTS.slice(0, 5), TIME_SLOTS.slice(5, 10), [...TIME_SLOTS.slice(10), 'R']];
+                const slotLabel = (t) => t === 'R'
+                    ? '0<small>reprog.</small>'
+                    : (t.endsWith(':00') ? String(parseInt(t, 10)) : t);
+                const fmt = (n) => n > 0 ? Number(n).toLocaleString('es-AR') : '';
+
+                let totalEf = 0, totalTr = 0;
+                envOrders.forEach(o => { const sp = logic.paySplit(o); totalEf += sp.ef; totalTr += sp.tr; });
+
+                const orderCells = (o, rowspan) => {
+                    const sp = logic.paySplit(o);
+                    const rs = rowspan > 1 ? ` rowspan="${rowspan}"` : '';
+                    const at = `data-oid="${o.id}" data-unico="${o.unico ? 'true' : 'false'}"`;
+                    const tag = o.unico ? '<span class="env-tag-unico">★ Único</span>' : '';
+                    return `<td class="env-cell env-name"${rs} ${at}><div class="env-nm"><span class="env-nm-t">${esc(o.name)}</span>${tag}</div></td>`
+                        + `<td class="env-cell env-money env-ef"${rs} ${at}>${fmt(sp.ef)}</td>`
+                        + `<td class="env-cell env-money env-tr"${rs} ${at}>${fmt(sp.tr)}</td>`;
+                };
+                const emptyCells = '<td class="env-name"></td><td class="env-money"></td><td class="env-money"></td>';
+
+                const rows = Array.from({ length: 10 }, () => '');
+                blocks.forEach(slots => {
+                    slots.forEach((slot, i) => {
+                        const list = slot === 'R' ? [] : (bySlot[slot] || []);
+                        const unico = list.find(o => o.unico);
+                        const title = slot === 'R' ? 'Reprogramados' : slot;
+                        rows[2 * i] += `<td class="env-hs" rowspan="2" title="${title}">${slotLabel(slot)}</td>`
+                            + (unico ? orderCells(unico, 2) : (list[0] ? orderCells(list[0], 1) : emptyCells));
+                        rows[2 * i + 1] += unico ? '' : (list[1] ? orderCells(list[1], 1) : emptyCells);
+                    });
+                });
+                rows[0] += `<td class="env-total env-ef" rowspan="10">${Number(totalEf).toLocaleString('es-AR')}</td>`
+                    + `<td class="env-total env-tr" rowspan="10">${Number(totalTr).toLocaleString('es-AR')}</td>`;
+
+                body.innerHTML = rows.map((r, idx) => `<tr class="env-slot-${Math.floor(idx / 2) % 2}">${r}</tr>`).join('');
+
+                const n = envOrders.length;
+                foot.innerHTML = `<tr>
+                    <td colspan="2">ENVÍOS:<b>${n}</b></td>
+                    <td colspan="2"><i>Al delivery:</i><b>${formatMoney(n * state.prices.addons.envio)}</b></td>
+                    <td colspan="10"></td>
+                </tr>`;
+            },
+
+            hideSheetTooltip: () => {
+                const tip = document.getElementById('sheetTooltip');
+                if (tip) tip.classList.add('hidden');
+                document.querySelectorAll('.group-hover').forEach(el => el.classList.remove('group-hover'));
+            },
+
+            bindSheetHover: (bodyId) => {
+                const body = document.getElementById(bodyId);
+                const tip = document.getElementById('sheetTooltip');
+                if (!body || !tip) return;
+
+                let activeOid = null;
+
+                const positionTip = (e) => {
+                    const pad = 14;
+                    const rect = tip.getBoundingClientRect();
+                    let left = e.clientX + pad;
+                    let top = e.clientY + pad;
+                    if (left + rect.width > window.innerWidth - 8) left = e.clientX - rect.width - pad;
+                    if (top + rect.height > window.innerHeight - 8) top = e.clientY - rect.height - pad;
+                    tip.style.left = Math.max(8, left) + 'px';
+                    tip.style.top = Math.max(8, top) + 'px';
+                };
+
+                body.addEventListener('mouseover', (e) => {
+                    const cell = e.target.closest('[data-oid]');
+                    if (!cell) {
+                        if (activeOid !== null) { activeOid = null; ui.hideSheetTooltip(); }
+                        return;
+                    }
+                    const oid = Number(cell.dataset.oid);
+                    if (oid !== activeOid) {
+                        activeOid = oid;
+                        document.querySelectorAll('.group-hover').forEach(el => el.classList.remove('group-hover'));
+                        document.querySelectorAll(`#${bodyId} [data-oid="${oid}"]`).forEach(el => el.classList.add('group-hover'));
+
+                        const order = state.history.find(o => o.id === oid);
+                        if (!order) return;
+
+                        const itemsSummary = order.items
+                            .map(i => `${i.qty}× ${displayName(i.name, i.isBurger)}`)
+                            .join(' · ');
+
+                        tip.innerHTML = `
+                            <div class="flex items-center justify-between gap-3 mb-1">
+                                <span class="font-black text-white text-sm capitalize truncate">${esc(order.name)}</span>
+                                <span class="mono font-black text-orange-400 text-xs shrink-0">🕒 ${esc(order.time)}</span>
+                            </div>
+                            <div class="text-xs font-bold ${order.hasEnvio ? 'text-[#9ea2ff]' : 'text-emerald-400'} mb-1">
+                                ${order.hasEnvio ? `🛵 Con envío${order.address ? ' — ' + esc(order.address) : ''}` : '🏪 Retira en local'}
+                            </div>
+                            <div class="text-[11px] text-gray-400 leading-snug border-t border-gray-800 pt-1 mt-1">
+                                ${esc(itemsSummary || 'Sin items')}
+                            </div>
+                        `;
+                        tip.classList.remove('hidden');
+                    }
+                    positionTip(e);
+                });
+
+                body.addEventListener('mousemove', (e) => {
+                    if (activeOid !== null && !tip.classList.contains('hidden')) positionTip(e);
+                });
+
+                body.addEventListener('mouseleave', () => {
+                    activeOid = null;
+                    ui.hideSheetTooltip();
+                });
             }
         };
+
+        document.addEventListener('click', (e) => {
+            const b = e.target.closest && e.target.closest('button');
+            if (b && !b.hasAttribute('data-keep')) b.blur();
+        });
+
+        // Código de prueba: escribir SCRIPTTEST (fuera de campos de texto y ventanas).
+        // Las letras del código se "tragan" para que no activen atajos (C, E, P, T...) mientras se escribe.
+        (function () {
+            const CODE = 'scripttest';
+            const MODALS = ['confirmModal', 'saveOrderModal', 'customItemModal', 'settingsModal', 'mixtoModal'];
+            let idx = 0, last = 0;
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Shift' || e.key === 'CapsLock') return;
+                if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+                const tag = (e.target.tagName || '').toLowerCase();
+                const modalOpen = MODALS.some(id => !document.getElementById(id).classList.contains('hidden'));
+                if (tag === 'input' || tag === 'select' || tag === 'textarea' || modalOpen || e.key.length !== 1) { idx = 0; return; }
+                const now = Date.now();
+                if (now - last > 2500) idx = 0;
+                last = now;
+                const ch = e.key.toLowerCase();
+                if (ch === CODE[idx]) {
+                    idx++;
+                    if (idx === CODE.length) { idx = 0; e.preventDefault(); e.stopImmediatePropagation(); ui.promptScriptTest(); return; }
+                    if (idx > 1) { e.preventDefault(); e.stopImmediatePropagation(); }
+                } else {
+                    idx = (ch === CODE[0]) ? 1 : 0;
+                }
+            });
+        })();
+
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            const k = e.key;
+            if (e.repeat && !k.startsWith('Arrow')) return;
+            const isOpen = (id) => !document.getElementById(id).classList.contains('hidden');
+
+            if (isOpen('confirmModal')) {
+                if (k === 'Enter') { e.preventDefault(); ui.confirmYes(); }
+                else if (k === 'Escape') { ui.closeConfirm(); }
+                return;
+            }
+            if (isOpen('mixtoModal')) {
+                if (k === 'Enter') { e.preventDefault(); logic.confirmMixto(); }
+                else if (k === 'Escape') { state.mixtoOrderId = null; ui.closeModal('mixtoModal'); }
+                return;
+            }
+            if (isOpen('saveOrderModal')) {
+                if (k === 'Enter') { e.preventDefault(); logic.confirmSaveOrder(); }
+                else if (k === 'Escape') { ui.closeModal('saveOrderModal'); }
+                return;
+            }
+            if (isOpen('customItemModal')) {
+                if (k === 'Enter') { e.preventDefault(); logic.addCustomItem(); }
+                else if (k === 'Escape') { ui.closeModal('customItemModal'); }
+                return;
+            }
+            if (isOpen('settingsModal')) {
+                if (k === 'Escape') ui.closeModal('settingsModal');
+                else if (k === 'Enter' && (e.target.tagName || '').toLowerCase() === 'input') { e.preventDefault(); logic.savePrices(); }
+                return;
+            }
+
+            const tag = (e.target.tagName || '').toLowerCase();
+            if (tag === 'input' || tag === 'select' || tag === 'textarea') {
+                if (e.target.id === 'order-search-input' && k === 'Escape') {
+                    e.preventDefault();
+                    ui.closeSearchBar(true);
+                }
+                return;
+            }
+
+            const views = ['calc', 'history', 'sheet'];
+            if (k === 'ArrowLeft') {
+                e.preventDefault();
+                const idx = views.indexOf(state.currentView);
+                logic.switchView(views[(idx - 1 + views.length) % views.length]);
+                return;
+            }
+            if (k === 'ArrowRight') {
+                e.preventDefault();
+                const idx = views.indexOf(state.currentView);
+                logic.switchView(views[(idx + 1) % views.length]);
+                return;
+            }
+
+            const lower = k.length === 1 ? k.toLowerCase() : k;
+
+            if (state.currentView === 'calc') {
+                if (keyToSize[k]) { logic.setSize(keyToSize[k]); return; }
+                switch (lower) {
+                    case 'ArrowUp': e.preventDefault(); logic.moveTicketSelection(-1); break;
+                    case 'ArrowDown': e.preventDefault(); logic.moveTicketSelection(1); break;
+                    case '.': case ',': logic.toggleExtra('cheese'); break;
+                    case 'c': logic.toggleExtra('cheddar'); break;
+                    case 'a': logic.toggleExtra('aderezo'); break;
+                    case 'e': logic.toggleEnvio(); break;
+                    case 'b': e.preventDefault(); ui.openCustomItemModal(); break;
+                    case 'Enter': logic.addToOrder(); break;
+                    case ' ': e.preventDefault(); ui.openSaveOrderModal(); break;
+                    case 'Backspace': e.preventDefault(); logic.removeSelectedOrLastItem(); break;
+                    case 'Delete':
+                        if (state.selectedTicketKey != null) { e.preventDefault(); logic.removeSelectedOrLastItem(); }
+                        else logic.clearOrderPrompt();
+                        break;
+                }
+            } else if (state.currentView === 'history') {
+                switch (lower) {
+                    case '/':
+                        e.preventDefault();
+                        ui.toggleSearchBar();
+                        break;
+                    case 'ArrowUp': e.preventDefault(); logic.moveSelection(-1); break;
+                    case 'ArrowDown': e.preventDefault(); logic.moveSelection(1); break;
+                    case 'p': logic.setPaymentSelected('efectivo'); break;
+                    case 't': logic.setPaymentSelected('transferencia'); break;
+                    case 'm': e.preventDefault(); logic.openMixtoSelected(); break;
+                    case 'Enter': e.preventDefault(); logic.toggleSelected('retired'); break;
+                    case 'c': if (state.selectedOrderId != null) logic.copyToSheets(state.selectedOrderId); break;
+                    case 'Delete': case 'Backspace': e.preventDefault(); logic.deleteSelectedPrompt(); break;
+                    case 'e': logic.toggleFilter('showEnvio'); break;
+                    case 'r': logic.toggleFilter('showRetired'); break;
+                }
+            } else if (state.currentView === 'sheet') {
+                if (lower === 'e') { e.preventDefault(); logic.toggleSheetMode(); }
+            }
+        });
 
         window.onload = ui.init;
     </script>
