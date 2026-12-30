@@ -186,7 +186,9 @@
             .cats-row .cat { padding: .3rem; }
             .cats-row .cat-title { font-size: 9px; letter-spacing: .03em; white-space: nowrap; overflow: hidden; }
             .cats-row .tile { min-width: 0; padding: 0 .05rem; gap: 0; }
-            .cats-row .tile-key { display: none; }
+            /* Tecla en miniatura, pegada a la esquina para no tapar el nombre */
+            .cats-row .tile-key { display: inline-flex; top: 1px; left: 1px; min-width: .8rem; padding: 1px 3px; font-size: 8px; border-bottom-width: 1px; border-radius: 4px; }
+            .cats-row .tile { padding-top: .5rem; }
             .cats-row .tile .tile-code { font-size: clamp(.9rem, min(2.7vh, 1.6vw), 1.6rem); }
             .cats-row .tile .tile-price { font-size: .6rem; letter-spacing: -.04em; white-space: nowrap; }
             .cats-row .tile .tile-name { font-size: .62rem; line-height: 1; }
@@ -194,6 +196,10 @@
             .selbar #builder-price { font-size: 1.35rem; }
             .selbar #builder-name { font-size: 1rem; }
             .selbar #btn-add { padding-left: .75rem; padding-right: .75rem; gap: .4rem; font-size: .8rem; }
+        }
+        /* Con ancho suficiente, las teclas van del mismo tamaño que en Clásicas */
+        @media (min-width: 1280px) and (max-height: 750px) {
+            .cats-row .tile-key { top: 3px; left: 4px; min-width: 1.35rem; padding: 3px 6px; font-size: 11px; border-bottom-width: 2px; border-radius: 6px; }
         }
 
         .extra {
@@ -465,7 +471,7 @@
         .env-table .env-money { text-align: right; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 800; }
         .env-table .env-ef { color: #4ade80; }
         .env-table .env-tr { color: #93c5fd; }
-        .env-table tbody tr { height: 9%; }
+        .env-table tbody tr { height: 7.5%; }
         .env-table tbody tr.env-slot-1 td:not(.env-hs):not(.env-total) { background: rgba(255,255,255,.018); }
         .env-table td.env-cell[data-oid] { cursor: pointer; background: rgba(99,102,241,.15); }
         .env-table td.env-cell[data-unico="true"] { background: rgba(234,179,8,.15); }
@@ -539,6 +545,19 @@
         .env-chip.tr { border-color: rgba(96,165,250,.4); background: rgba(59,130,246,.1); color: #93bdf0; }
         .env-chip.tr b { color: #bfdbfe; }
 
+        /* Resumen dentro de la planilla de envíos */
+        .env-table td.env-summary { padding: .4rem; background: #121827; border: 1px solid rgba(111,115,255,.4); }
+        .env-summary > div { display: flex; gap: .4rem; height: 100%; }
+        .env-stat { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; border-radius: .7rem; border: 1px solid rgba(111,115,255,.4); background: rgba(91,95,255,.12); color: #b4bdf0; }
+        .env-stat span { font-size: clamp(.66rem, 1.4vh, .82rem); font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+        .env-stat b { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: clamp(1rem, 2.8vh, 1.6rem); color: #fff; }
+        .env-stat.money { border-color: rgba(249,115,22,.4); background: rgba(249,115,22,.1); color: #f5b27a; }
+        .env-stat.money b { color: #fb923c; }
+        .env-stat.ef { border-color: rgba(74,222,128,.4); background: rgba(34,197,94,.1); color: #7fd9a3; }
+        .env-stat.ef b { color: #86efac; }
+        .env-stat.tr { border-color: rgba(96,165,250,.4); background: rgba(59,130,246,.1); color: #93bdf0; }
+        .env-stat.tr b { color: #bfdbfe; }
+
         /* ---------- Menú de forma de pago ---------- */
         .paym {
             display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: .85rem .4rem;
@@ -584,6 +603,15 @@
 
         /* ---------- Barra de atajos ---------- */
         #keybar kbd { margin-right: .1rem; }
+        /* Los atajos van siempre en una sola fila */
+        @media (min-width: 1024px) {
+            #keybar { flex-wrap: nowrap; justify-content: space-between; column-gap: .5rem; white-space: nowrap; overflow: hidden; }
+        }
+        @media (min-width: 1024px) and (max-width: 1365px) {
+            #keybar { padding-left: .6rem; padding-right: .6rem; font-size: 10px; }
+            #keybar > span { gap: .2rem; }
+            #keybar .kbd { font-size: 9px; min-width: 1rem; padding: 2px 4px; }
+        }
     </style>
 </head>
 <body class="antialiased select-none">
@@ -804,6 +832,8 @@
                 </div>
             </div>
 
+            <div id="sheet-counters" class="flex-shrink-0 flex flex-wrap gap-2 mb-1.5 lg:mb-2"></div>
+
             <div id="sheet-burgers-wrap" class="sheet-wrap flex-1 min-h-0">
                 <table class="sheet-table">
                     <thead id="sheetHead"></thead>
@@ -885,11 +915,6 @@
             <label class="block text-gray-400 text-xs lg:text-sm font-bold mb-2 ml-1">Horario de Entrega / Retiro <span class="text-gray-600 font-normal">(Tab y ↑ ↓ para cambiar)</span></label>
             <div class="relative">
                 <select id="so-time" class="w-full bg-[#0b0e14] border border-gray-700 text-white rounded-xl p-3 lg:p-4 pr-10 text-sm lg:text-base mb-2 focus:outline-none focus:border-orange-500 mono font-bold cursor-pointer">
-                    <option value="20:30">20:30</option><option value="20:45">20:45</option><option value="21:00">21:00</option>
-                    <option value="21:15">21:15</option><option value="21:30">21:30</option><option value="21:45">21:45</option>
-                    <option value="22:00">22:00</option><option value="22:15">22:15</option><option value="22:30">22:30</option>
-                    <option value="22:45">22:45</option><option value="23:00">23:00</option><option value="23:15">23:15</option>
-                    <option value="23:30">23:30</option><option value="23:40">23:40</option>
                 </select>
                 <div class="absolute inset-y-0 right-3 flex items-center pointer-events-none text-gray-500">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -992,7 +1017,11 @@
         const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const normText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
-        const TIME_SLOTS = ['20:30', '20:45', '21:00', '21:15', '21:30', '21:45', '22:00', '22:15', '22:30', '22:45', '23:00', '23:15', '23:30', '23:40'];
+        const BASE_SLOTS = ['20:30', '20:45', '21:00', '21:15', '21:30', '21:45', '22:00', '22:15', '22:30', '22:45', '23:00', '23:15', '23:30'];
+        const SEASONS = { verano: [...BASE_SLOTS, '23:45', '00:00'], comun: [...BASE_SLOTS, '23:40'] };
+        let TIME_SLOTS = SEASONS.verano; // cambia según el horario elegido en Configuración
+        // Minutos dentro de la noche: la madrugada (00:00-05:59) va después de las 23:xx
+        const nightMins = (time) => { const [h, m] = time.split(':').map(Number); const v = h * 60 + m; return v < 360 ? v + 1440 : v; };
         const SHEET_BURGER_COLS = 21; // Columnas 2 a 22 (máx. 21 datos por horario)
 
         const defaultPrices = {
@@ -1004,12 +1033,14 @@
         // Nomenclatura de la planilla (editable desde Configuración)
         const defaultCodes = {
             S: '1', SX: '1.', M: '2', MX: '2.', L: '3', LX: '3.', XL: '4', XLX: '4.',
-            SV: '1v', SVX: '1v.', MV: '2v', MVX: '2v.', LV: '3v', LVX: '3v.',
+            SV: 'S', SVX: 'S.', MV: 'M', MVX: 'M.', LV: 'L', LVX: 'L.',
             SC: 'sc', S2: 's2', M2: 'm2'
         };
         // Hamburguesa promocional del momento (editable desde Configuración)
-        const defaultEspecial = { active: true, name: 'Especial', size: 'L', price: 0, priceX: 0, code: 'es', codeX: 'es.', count: 1, papas: true };
+        const defaultEspecial = { active: true, name: 'Triple Bacon', size: 'L', price: 13000, priceX: 0, code: 'TBQ', codeX: 'TBQ', count: 1, meats: 3, papas: true };
         const ESP = 'ESP';
+        // Carnes (o medallones veggie) que lleva cada hamburguesa o combo
+        const MEATS = { S: 1, M: 2, L: 3, XL: 4, SV: 1, MV: 2, LV: 3, SC: 1, S2: 2, M2: 4 };
         // El apóstrofo evita que la hoja de cálculo convierta "1." en el número 1
         const sheetSafe = (code) => (/\.$|^[=+\-@]/.test(code) ? "'" : '') + code;
 
@@ -1025,9 +1056,9 @@
 
         const keyHints = {
             calc: [
-                ['1–0', 'Hamburguesa'], ['P', 'Especial'], ['.', 'Queso extra'], ['C', 'Cheddar/Bacon'], ['A', 'Aderezo'],
+                ['1–0', 'Hamburguesa'], ['S', 'Especial'], ['.', 'Queso extra'], ['C', 'Cheddar/Bacon'], ['A', 'Aderezo'],
                 ['E', 'Envío'], ['B', 'Bebida/Extra'], ['Enter', 'Sumar al pedido'], ['Espacio', 'Guardar'],
-                ['↑ ↓', 'Línea'], ['⌫', 'Quitar'], ['Supr', 'Vaciar']
+                ['↑ ↓', 'Línea'], ['⌫', 'Quitar']
             ],
             history: [
                 ['/', 'Buscar nombre'], ['↑ ↓', 'Navegar'], ['P', 'Efectivo'], ['T', 'Transferencia'], ['M', 'Pago mixto'], ['Enter', 'Marcar retirado'],
@@ -1041,6 +1072,7 @@
             prices: JSON.parse(JSON.stringify(defaultPrices)),
             order: [],
             history: [],
+            season: 'verano',
             codes: { ...defaultCodes },
             especial: { ...defaultEspecial },
             envioActive: false,
@@ -1116,6 +1148,17 @@
                 return { name, price: logic.priceFor(size) };
             },
 
+            applySeason: (season) => {
+                state.season = SEASONS[season] ? season : 'verano';
+                TIME_SLOTS = SEASONS[state.season];
+                document.getElementById('so-time').innerHTML = TIME_SLOTS.map(t => `<option value="${t}">${t}</option>`).join('');
+                // El anteúltimo/último turno cambia de nombre: los pedidos cargados se pasan al equivalente
+                const [from, to] = state.season === 'verano' ? ['23:40', '23:45'] : ['23:45', '23:40'];
+                const moved = state.history.filter(o => o.time === from);
+                moved.forEach(o => o.time = to);
+                if (moved.length) logic.saveHistoryData();
+            },
+
             addToOrder: () => {
                 const { size } = state.builder;
                 if (!size) return;
@@ -1125,7 +1168,7 @@
                     // Se guarda una copia: si mañana cambia la promo, este pedido no se altera
                     const e = state.especial;
                     const isX = state.builder.cheese && logic.canCheese(ESP);
-                    line.esp = { code: isX ? (e.codeX || e.code + '.') : e.code, count: e.count };
+                    line.esp = { code: isX ? (e.codeX || e.code + '.') : e.code, count: e.count, meats: e.meats };
                 }
                 state.order.push(line);
                 state.builder = { size: null, cheese: false, cheddar: false, aderezo: false };
@@ -1300,7 +1343,7 @@
 
                 const sizes = ['S', 'M', 'L', 'XL', 'SV', 'MV', 'LV', 'SC', 'S2', 'M2'];
                 const sizeW = [22, 28, 16, 6, 6, 7, 4, 5, 3, 3];
-                const slotW = [3, 5, 7, 9, 10, 10, 9, 8, 7, 5, 4, 3, 2, 1]; // pico entre 21:15 y 22:15
+                const slotW = [3, 5, 7, 9, 10, 10, 9, 8, 7, 5, 4, 3, 2, 1, 1].slice(0, TIME_SLOTS.length); // pico entre 21:15 y 22:15
                 const drinks = [['Coca Cola 1.5L', 4500], ['Sprite 500ml', 2200], ['Agua mineral', 1800], ['Cerveza lata', 3200], ['Fanta 1.5L', 4300], ['Papas fritas', 5000]];
 
                 const makeBurger = () => {
@@ -1339,7 +1382,7 @@
                 }
 
                 const now = new Date();
-                const nowMins = now.getHours() * 60 + now.getMinutes();
+                const nowMins = nightMins(now.getHours() + ':' + now.getMinutes());
                 const specs = [];
                 for (let i = 0; i < count; i++) {
                     if (i < envSlots.length) specs.push({ time: envSlots[i].time, envio: true, unico: envSlots[i].unico });
@@ -1363,8 +1406,7 @@
                             cashAmount = Math.min(total - 100, Math.max(100, Math.round(total * (0.2 + Math.random() * 0.6) / 100) * 100));
                         }
                     }
-                    const [h, m] = sp.time.split(':').map(Number);
-                    const retired = (h * 60 + m) <= nowMins && chance(.75);
+                    const retired = nightMins(sp.time) <= nowMins && chance(.75);
 
                     return {
                         id: base + idx, name: randName(), time: sp.time, items,
@@ -1452,7 +1494,7 @@
                 if (state.history.length === 0) { ui.showToast('No hay pedidos para exportar'); return; }
 
                 const money = formatMoney;
-                const orders = [...state.history].sort((a, b) => a.time.localeCompare(b.time) || a.id - b.id);
+                const orders = [...state.history].sort((a, b) => nightMins(a.time) - nightMins(b.time) || a.id - b.id);
 
                 let facturado = 0, ef = 0, tr = 0, pend = 0, retirados = 0, envios = 0, envioFees = 0;
                 const products = {};
@@ -1820,9 +1862,17 @@
                 if (savedEspecial) try { state.especial = { ...defaultEspecial, ...JSON.parse(savedEspecial) }; } catch (e) { }
                 const savedHistory = localStorage.getItem('billyHistoryV1');
                 if (savedHistory) try { state.history = JSON.parse(savedHistory); } catch (e) { }
+                logic.applySeason(localStorage.getItem('billySeasonV1') || 'verano');
             },
 
             savePrices: () => {
+                const season = document.querySelector('input[name="season"]:checked').value;
+                if (season === 'comun' && state.history.some(o => o.time === '00:00')) {
+                    ui.showToast('Hay pedidos a las 00:00. Eliminalos antes de pasar a Horario Común.', 4000);
+                    return;
+                }
+                logic.applySeason(season);
+                localStorage.setItem('billySeasonV1', state.season);
                 const getV = (cat, k) => parseInt(document.getElementById(`inp_${cat}_${k}`).value) || defaultPrices[cat][k];
                 Object.keys(state.prices.base).forEach(k => state.prices.base[k] = getV('base', k));
                 Object.keys(state.prices.extra).forEach(k => state.prices.extra[k] = getV('extra', k));
@@ -1844,6 +1894,7 @@
                     code,
                     codeX: cleanCode(val('esp-codeX'), code + '.'),
                     count: parseInt(val('esp-count'), 10) || 1,
+                    meats: Math.max(0, parseInt(val('esp-meats'), 10) || 0),
                     papas: document.getElementById('esp-papas').checked
                 };
                 localStorage.setItem('billyEspecialV1', JSON.stringify(state.especial));
@@ -1864,9 +1915,12 @@
             },
 
             resetPricesPrompt: () => {
-                ui.showConfirm('Restaurar', '¿Volver a los precios y nomenclaturas por defecto? La Especial no se modifica.', () => {
+                ui.showConfirm('Restaurar', '¿Volver a los precios, nomenclaturas y Especial por defecto?', () => {
                     localStorage.removeItem('billyPricesV3');
                     localStorage.removeItem('billyCodesV1');
+                    localStorage.removeItem('billyEspecialV1');
+                    state.especial = { ...defaultEspecial };
+                    if (state.builder.size === ESP) state.builder = { size: null, cheese: false, cheddar: false, aderezo: false };
                     state.codes = { ...defaultCodes };
                     state.prices = JSON.parse(JSON.stringify(defaultPrices));
                     ui.buildSettings();
@@ -1903,6 +1957,7 @@
 
                 ui.bindSheetHover('sheetBody');
                 ui.bindSheetHover('enviosBody');
+                ui.bindSlotHover();
                 document.getElementById('enviosBody').addEventListener('click', (e) => {
                     const c = e.target.closest('td[data-pay]');
                     if (c) ui.openPayMenu(Number(c.dataset.oid));
@@ -2036,13 +2091,10 @@
             openSaveOrderModal: () => {
                 if (state.order.length === 0 && !state.envioActive) return;
                 const now = new Date();
-                const currentTotalMins = (now.getHours() * 60) + now.getMinutes();
+                const currentTotalMins = nightMins(now.getHours() + ':' + now.getMinutes());
 
-                let nextSlot = TIME_SLOTS[0];
-                for (let slot of TIME_SLOTS) {
-                    const [h, m] = slot.split(':').map(Number);
-                    if ((h * 60) + m >= currentTotalMins) { nextSlot = slot; break; }
-                }
+                // Pasada la medianoche queda el último horario de la noche
+                const nextSlot = TIME_SLOTS.find(slot => nightMins(slot) >= currentTotalMins) || TIME_SLOTS[TIME_SLOTS.length - 1];
 
                 document.getElementById('so-time').value = nextSlot;
                 document.getElementById('so-name').value = '';
@@ -2109,7 +2161,7 @@
                 });
                 document.getElementById('grid-especial').innerHTML = `
                     <button id="btn-sz-${ESP}" data-size="${ESP}" data-active="false" onclick="logic.pickEspecial()" class="tile tap-scale" aria-label="Especial">
-                        <kbd class="kbd tile-key">P</kbd>
+                        <kbd class="kbd tile-key">S</kbd>
                         <span class="tile-code"></span>
                         <span class="tile-name"></span>
                         <span class="tile-price"></span>
@@ -2136,11 +2188,18 @@
                         ${field('esp-code', 'Planilla', e.code, 'type="text" maxlength="8"')}
                         ${field('esp-codeX', 'Planilla con queso', e.codeX, 'type="text" maxlength="8"')}
                         <div><label class="cfg-label" for="esp-count">Cuenta como</label><select id="esp-count" class="cfg-input">${[1, 2, 3].map(n => `<option value="${n}" ${n === e.count ? 'selected' : ''}>${n} hamburguesa${n > 1 ? 's' : ''}</option>`).join('')}</select></div>
+                        ${field('esp-meats', 'Carnes que lleva', e.meats, 'type="number" min="0"')}
                     </div>
                     <div class="flex flex-wrap gap-x-6 gap-y-2 mt-3">
                         ${check('esp-active', 'Mostrar en la calculadora', e.active)}
                         ${check('esp-papas', 'Admite Cheddar/Bacon y Aderezo', e.papas)}
                     </div></div>`;
+
+                const season = (value, title, detail) => `<label class="flex items-center gap-3 p-3 rounded-xl border border-gray-700 bg-[#0b0e14] cursor-pointer"><input type="radio" name="season" value="${value}" class="w-4 h-4 accent-orange-500" ${state.season === value ? 'checked' : ''}><span><span class="block text-white font-black">${title}</span><span class="block text-gray-500 font-semibold">${detail}</span></span></label>`;
+                html = `<div class="mb-6"><h4 class="text-orange-500 font-black mb-3 uppercase lg:text-base">Horario de atención</h4><div class="grid grid-cols-2 gap-3">
+                    ${season('verano', '☀️ Verano', '20:30 a 00:00')}
+                    ${season('comun', 'Común', '20:30 a 23:40')}
+                    </div></div>` + html;
 
                 sec('Clásicas & Combos', Object.keys(state.prices.base), 'base');
                 sec('Extra Queso (X)', Object.keys(state.prices.extra), 'extra');
@@ -2338,7 +2397,7 @@
                     (!o.hasEnvio || state.filters.showEnvio) &&
                     (!q || normText(o.name).includes(q))
                 );
-                const sorted = [...filtered].sort((a, b) => a.time.localeCompare(b.time) || a.id - b.id);
+                const sorted = [...filtered].sort((a, b) => nightMins(a.time) - nightMins(b.time) || a.id - b.id);
                 const ids = sorted.map(o => o.id);
 
                 if (!ids.includes(state.selectedOrderId)) {
@@ -2395,6 +2454,59 @@
                 ui.updateSelection(true);
             },
 
+            // Panes y carnes de un conjunto de pedidos
+            countMeats: (orders) => {
+                const c = { panes: 0, comunes: 0, especial: 0, veggie: 0 };
+                orders.forEach(order => order.items.forEach(item => {
+                    const base = item.name.split(' ')[0].replace('X', '');
+                    const isB = item.isBurger === undefined ? base in MEATS : item.isBurger;
+                    if (!isB) return;
+                    const qty = item.qty || 1;
+                    if (item.esp) {
+                        c.panes += qty * item.esp.count;
+                        c.especial += qty * (item.esp.meats ?? state.especial.meats);
+                        return;
+                    }
+                    c.panes += qty * (config.combos.includes(base) ? 2 : 1);
+                    c[config.veggies.includes(base) ? 'veggie' : 'comunes'] += qty * (MEATS[base] || 0);
+                }));
+                return c;
+            },
+
+            // Cartel al pasar el mouse por un horario (o por "Total")
+            bindSlotHover: () => {
+                const table = document.querySelector('#sheet-burgers-wrap table');
+                const tip = document.getElementById('sheetTooltip');
+                let active = null;
+
+                const place = (e) => {
+                    const r = tip.getBoundingClientRect();
+                    const top = e.clientY + 14 + r.height > window.innerHeight - 8 ? e.clientY - r.height - 14 : e.clientY + 14;
+                    tip.style.left = Math.max(8, Math.min(e.clientX + 14, window.innerWidth - r.width - 8)) + 'px';
+                    tip.style.top = Math.max(8, top) + 'px';
+                };
+
+                table.addEventListener('mouseover', (e) => {
+                    const cell = e.target.closest('[data-slot]');
+                    if (!cell) {
+                        if (active !== null && !e.target.closest('[data-oid]')) ui.hideSheetTooltip();
+                        active = null;
+                        return;
+                    }
+                    active = cell.dataset.slot;
+                    const all = active === 'total';
+                    const c = ui.countMeats(all ? state.history : state.history.filter(o => o.time === active));
+                    const line = (icon, label, n) => `<div class="flex justify-between gap-6 text-xs font-bold text-gray-300 py-0.5"><span class="flex items-center gap-1.5"><span class="inline-block w-5 shrink-0 text-center">${icon}</span>${label}</span><span class="mono text-white">${n}</span></div>`;
+                    tip.innerHTML = `<div class="font-black text-orange-400 text-sm mb-1">${all ? 'Total de la noche' : '🕒 ' + esc(active)}</div>`
+                        + line('🍞', 'Panes', c.panes) + line('🥩', 'Carnes comunes', c.comunes)
+                        + line('★', 'Carnes especial', c.especial) + line('🌱', 'Medallones veggie', c.veggie);
+                    tip.classList.remove('hidden');
+                    place(e);
+                });
+                table.addEventListener('mousemove', (e) => { if (active !== null) place(e); });
+                table.addEventListener('mouseleave', () => { active = null; ui.hideSheetTooltip(); });
+            },
+
             // ---------- PLANILLA (VISUAL) ----------
             updateSheetView: () => {
                 const head = document.getElementById('sheetHead');
@@ -2429,7 +2541,7 @@
                     });
 
                     const overflow = Math.max(0, cells.length - SHEET_BURGER_COLS);
-                    bodyHtml += `<tr><td class="col-time">${esc(slot)}</td>`;
+                    bodyHtml += `<tr><td class="col-time cursor-help" data-slot="${slot}">${esc(slot)}</td>`;
                     for (let i = 0; i < SHEET_BURGER_COLS; i++) {
                         const cell = cells[i];
                         if (cell) {
@@ -2446,18 +2558,17 @@
                 body.innerHTML = bodyHtml;
 
                 const { totalBurgers, totalCheddar, totalAderezo } = ui.computeDayCounters();
+                const counter = (label, value) => `<div class="flex-1 flex items-center justify-center gap-2 px-3 py-1.5 lg:py-2 rounded-xl border border-panel bg-panel text-xs lg:text-sm font-black text-gray-200 whitespace-nowrap">${label}: <span class="mono text-orange-400 text-sm lg:text-base">${value}</span></div>`;
+                document.getElementById('sheet-counters').innerHTML = counter('🍔 Hamburguesas', totalBurgers) + counter('🥓 Cheddar/Bacon', totalCheddar) + counter('🥣 Aderezos extra', totalAderezo);
+
+                // Recaudado: solo pedidos marcados como pagados (el mixto se reparte)
+                let cash = 0, transfer = 0;
+                state.history.forEach(o => { const sp = logic.paySplit(o); cash += sp.ef; transfer += sp.tr; });
                 foot.innerHTML = `
                     <tr>
-                        <td class="col-time text-[11px] uppercase tracking-wider text-gray-300">Total</td>
-                        <td colspan="7" class="text-left px-2.5 text-gray-200">
-                            🍔 Hamburguesas: <span class="text-orange-400 mono ml-1">${totalBurgers}</span>
-                        </td>
-                        <td colspan="7" class="text-left px-2.5 text-gray-200">
-                            🥓 Cheddar/Bacon: <span class="text-orange-400 mono ml-1">${totalCheddar}</span>
-                        </td>
-                        <td colspan="7" class="text-left px-2.5 text-gray-200">
-                            🥣 Aderezos extra: <span class="text-orange-400 mono ml-1">${totalAderezo}</span>
-                        </td>
+                        <td class="col-time cursor-help text-[11px] uppercase tracking-wider text-gray-300" data-slot="total">Total</td>
+                        <td colspan="11" class="text-gray-200">💲 Efectivo: <span class="mono ml-1" style="color:#86efac">${formatMoney(cash)}</span></td>
+                        <td colspan="10" class="text-gray-200">🏦 Transferencia: <span class="mono ml-1" style="color:#93c5fd">${formatMoney(transfer)}</span></td>
                     </tr>
                 `;
             },
@@ -2476,6 +2587,7 @@
                 const env = state.sheetMode === 'envios';
                 document.getElementById('sheet-burgers-wrap').style.display = env ? 'none' : '';
                 document.getElementById('sheet-envios-wrap').style.display = env ? '' : 'none';
+                document.getElementById('sheet-counters').style.display = env ? 'none' : '';
                 document.getElementById('sheet-title').innerText = env ? 'Planilla de envíos' : 'Planilla de hamburguesas';
                 [['burgers', !env], ['envios', env]].forEach(([k, on]) => {
                     const b = document.getElementById('seg-' + k);
@@ -2488,7 +2600,7 @@
             },
 
             // ---------- PLANILLA DE ENVÍOS ----------
-            // 3 bloques de 5 horarios (el último termina en "0" = envíos reprogramados, sin lógica todavía).
+            // 3 bloques de horarios (el último tiene uno más y termina en "0" = envíos reprogramados, sin lógica todavía).
             // Cada horario admite 2 envíos (2 filas); un envío "Único" fusiona las 2 filas en una sola.
             updateEnviosSheet: () => {
                 const body = document.getElementById('enviosBody');
@@ -2502,7 +2614,7 @@
                 const blocks = [TIME_SLOTS.slice(0, 5), TIME_SLOTS.slice(5, 10), [...TIME_SLOTS.slice(10), 'R']];
                 const slotLabel = (t) => t === 'R'
                     ? '0<small>reprog.</small>'
-                    : (t.endsWith(':00') ? String(parseInt(t, 10)) : t);
+                    : (t.endsWith(':00') && t !== '00:00' ? String(parseInt(t, 10)) : t); // 00:00 no se abrevia: el "0" es reprogramados
                 const fmt = (n) => n > 0 ? Number(n).toLocaleString('es-AR') : '';
 
                 let totalEf = 0, totalTr = 0;
@@ -2519,9 +2631,22 @@
                 };
                 const emptyCells = '<td class="env-name"></td><td class="env-money"></td><td class="env-money"></td>';
 
-                const rows = Array.from({ length: 10 }, () => '');
-                blocks.forEach(slots => {
-                    slots.forEach((slot, i) => {
+                const stat = (cls, label, value) => `<div class="env-stat ${cls}"><span>${label}</span><b>${value}</b></div>`;
+                const stats = [
+                    stat('', '🛵 Envíos', envOrders.length),
+                    stat('money', '💵 Al delivery', formatMoney(envOrders.length * state.prices.addons.envio)),
+                    stat('ef', '💲 Total efectivo', formatMoney(totalEf)),
+                    stat('tr', '🏦 Total transferencia', formatMoney(totalTr))
+                ];
+                const summary = (items, cols) => `<td class="env-summary" colspan="${cols}" rowspan="2"><div>${items.join('')}</div></td>`;
+                const perBlock = Math.max(...blocks.map(b => b.length));
+                const rows = Array.from({ length: perBlock * 2 }, () => '');
+                blocks.forEach((slots, blockIdx) => {
+                    Array.from({ length: perBlock }, (_, i) => slots[i]).forEach((slot, i) => {
+                        if (!slot) { // verano: el hueco de los dos primeros bloques muestra el resumen
+                            rows[2 * i] += summary(stats.slice(blockIdx * 2, blockIdx * 2 + 2), 4);
+                            return;
+                        }
                         const list = slot === 'R' ? [] : (bySlot[slot] || []);
                         const unico = list.find(o => o.unico);
                         const title = slot === 'R' ? 'Reprogramados' : slot;
@@ -2531,18 +2656,11 @@
                     });
                 });
 
-                body.innerHTML = rows.map((r, idx) => `<tr class="env-slot-${Math.floor(idx / 2) % 2}">${r}</tr>`).join('');
+                // Horario común: no sobra hueco, el resumen va en una fila propia al pie
+                if (blocks.every(b => b.length === perBlock)) rows.push(summary(stats, 12), '');
 
-                const n = envOrders.length;
-                foot.innerHTML = `<tr>
-                    <td colspan="12"><div class="env-foot">
-                        <span class="env-chip">🛵 Envíos <b>${n}</b></span>
-                        <span class="env-chip money">💵 Al delivery <b>${formatMoney(n * state.prices.addons.envio)}</b></span>
-                        <span class="spacer"></span>
-                        <span class="env-chip ef">💲 Total efectivo <b>${formatMoney(totalEf)}</b></span>
-                        <span class="env-chip tr">🏦 Total transferencia <b>${formatMoney(totalTr)}</b></span>
-                    </div></td>
-                </tr>`;
+                body.innerHTML = rows.map((r, idx) => `<tr class="env-slot-${Math.floor(idx / 2) % 2}">${r}</tr>`).join('');
+                foot.innerHTML = '';
             },
 
             hideSheetTooltip: () => {
@@ -2726,12 +2844,7 @@
                     case 'a': logic.toggleExtra('aderezo'); break;
                     case 'e': logic.toggleEnvio(); break;
                     case 'b': e.preventDefault(); ui.openCustomItemModal(); break;
-                    case 's':
-                    if (state.especial.active) {
-                        e.preventDefault();
-                        logic.pickEspecial();
-                    }
-                    break;
+                    case 's': if (state.especial.active) { e.preventDefault(); logic.pickEspecial(); } break;
                     case 'Enter': logic.addToOrder(); break;
                     case ' ': e.preventDefault(); ui.openSaveOrderModal(); break;
                     case 'Backspace': e.preventDefault(); logic.removeSelectedOrLastItem(); break;
