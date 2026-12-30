@@ -2727,16 +2727,11 @@
                     case 'e': logic.toggleEnvio(); break;
                     case 'b': e.preventDefault(); ui.openCustomItemModal(); break;
                     case 's':
-                        if (state.especial.active) {
-                            e.preventDefault();
-                            if (logic.especialReady()) {
-                                logic.setSize(ESP);
-                                logic.addToOrder();
-                            } else {
-                                logic.pickEspecial();
-                            }
-                        }
-                        break;
+                    if (state.especial.active) {
+                        e.preventDefault();
+                        logic.pickEspecial();
+                    }
+                    break;
                     case 'Enter': logic.addToOrder(); break;
                     case ' ': e.preventDefault(); ui.openSaveOrderModal(); break;
                     case 'Backspace': e.preventDefault(); logic.removeSelectedOrLastItem(); break;
