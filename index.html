@@ -415,6 +415,10 @@
             background: rgba(99, 102, 241, .16);
             color: #c7d2fe;
         }
+        /* Sin pagar / pagado (pagado = más claro), igual en filas pares e impares */
+        .sheet-table tbody tr td.sheet-cell[data-oid] { background: rgba(59, 130, 246, .09); }
+        .sheet-table tbody tr td.sheet-cell[data-envio="true"] { background: rgba(99, 102, 241, .16); }
+        .sheet-table tbody tr td.sheet-cell[data-paid="true"] { background: rgba(165, 180, 252, .42); color: #fff; }
         .sheet-cell.group-hover {
             background: rgba(249, 115, 22, .34) !important;
             color: #fff !important;
@@ -2536,7 +2540,7 @@
                         const rawCodes = logic.getOrderSheetCodes(order);
                         rawCodes.forEach(raw => {
                             // Cada tabulación inicial es una casilla vacía del mismo pedido
-                            raw.split('\t').forEach(part => cells.push({ code: part.replace(/^'/, ''), orderId: order.id, isEnvio: order.hasEnvio }));
+                            raw.split('\t').forEach(part => cells.push({ code: part.replace(/^'/, ''), orderId: order.id, isEnvio: order.hasEnvio, isPaid: order.paid }));
                         });
                     });
 
@@ -2548,7 +2552,7 @@
                             const extraBadge = (i === SHEET_BURGER_COLS - 1 && overflow > 0)
                                 ? ` <span class="text-[10px] text-orange-400">+${overflow}</span>`
                                 : '';
-                            bodyHtml += `<td class="sheet-cell" data-oid="${cell.orderId}" data-envio="${cell.isEnvio}">${esc(cell.code)}${extraBadge}</td>`;
+                            bodyHtml += `<td class="sheet-cell" data-oid="${cell.orderId}" data-envio="${cell.isEnvio}" data-paid="${!!cell.isPaid}">${esc(cell.code)}${extraBadge}</td>`;
                         } else {
                             bodyHtml += `<td class="sheet-cell"></td>`;
                         }
@@ -2706,7 +2710,21 @@
                             .map(i => `${i.qty}× ${displayName(i.name, i.isBurger)}`)
                             .join(' · ');
 
+                        const pm = logic.payMethodOf(order);
+                        const split = logic.paySplit(order);
+                        const row = (label, amount) => `<div class="flex justify-between gap-4 text-xs font-bold text-gray-300"><span>${label}</span><span class="mono text-white">${formatMoney(amount)}</span></div>`;
+                        const payRows = !pm
+                            ? row('Total a cobrar', order.total)
+                            : (split.ef ? row('💲 Efectivo', split.ef) : '')
+                                + (split.tr ? row('🏦 Transferencia', split.tr) : '')
+                                + (pm === 'mixto' ? row('Total', order.total) : '');
+                        const payTitle = !pm ? '❌ Sin pagar' : pm === 'mixto' ? '✅ Pagado · 🔀 Mixto' : '✅ Pagado';
+
                         tip.innerHTML = `
+                            <div class="border-b border-gray-800 pb-1.5 mb-1.5">
+                                <div class="text-xs font-black mb-0.5" style="color:${pm ? '#4ade80' : '#f87171'}">${payTitle}</div>
+                                ${payRows}
+                            </div>
                             <div class="flex items-center justify-between gap-3 mb-1">
                                 <span class="font-black text-white text-sm capitalize truncate">${esc(order.name)}</span>
                                 <span class="mono font-black text-orange-400 text-xs shrink-0">🕒 ${esc(order.time)}</span>
